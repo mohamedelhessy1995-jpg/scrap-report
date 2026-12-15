@@ -231,7 +231,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١٩ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ٢٠ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -539,7 +539,7 @@
 
 </main>
 
-<div class="foot">نسخة مراجعة · إصدار ١٩</div>
+<div class="foot">نسخة مراجعة · إصدار ٢٠</div>
 </div>
 <div id="printarea" aria-hidden="true"></div>
 
@@ -1337,7 +1337,7 @@ function readPlanFile(file){
   var isImg = /^image\//.test(file.type) || /\.(jpe?g|png)$/i.test(file.name);
   resetForPlan();
   UP.plan = { name: file.name, url: url, pdf: isPdf, img: isImg, readable: false, file: file };
-  UP.pdfDoc = null; UP.pdfPage = 1; UP.autoTotal = null; UP.autoHolds = false;
+  UP.pdfDoc = null; UP.pdfPage = 1; UP.autoTotal = null; UP.autoHolds = false; UP.planRead = null;
   $("planStat").innerHTML = '<span class="pill warn">اترفع</span> ' + esc(file.name) +
     ' <span style="color:var(--ink2)">— ' + (isPdf ? 'PDF' : (isImg ? 'صورة' : 'ملف')) + '</span>';
   $("planView").innerHTML = isPdf
@@ -1488,6 +1488,8 @@ function planWorker(){
 }
 
 function applyPlanNumbers(res, srcLabel, extra){
+  UP.planRead = { total:res.total, totalFrom:res.totalFrom || null, holds:res.holds || {},
+                  src:srcLabel, page:(UP.pdfPage || null) };
   var nos = Object.keys(res.holds).map(Number).sort(function(a, b){ return a - b; });
   var sum = nos.reduce(function(a, n){ return a + res.holds[n]; }, 0);
   var wrote = [];
@@ -1523,6 +1525,7 @@ function applyPlanNumbers(res, srcLabel, extra){
   if (res.total !== null && curV && !mineV && res.totalFrom === 'pattern')
     html += '<br><span style="color:var(--ink2)">خانة الإجمالي فيها رقم مكتوب، فمش هغيّره.</span>';
   planMsg(html, ok ? 'ok' : 'warn');
+  if (UP.ext) renderExt();
   $("uhint").innerHTML = ok
     ? 'أرقام البلان اتقرت واتكتبت فوق. اللي مكتوب بإيدك مش بيتغير.'
     : 'القراءة تمت — راجع الأرقام فوق قبل ما تعتمدها.';
@@ -1539,6 +1542,8 @@ async function runPlanOCR(file){
     var ms = Math.round(performance.now() - t0);
     var res = parsePlanText(r.data.text || '');
     if (res.total === null && !Object.keys(res.holds).length){
+      UP.planRead = { total:null, totalFrom:null, holds:{}, src:'OCR على الصورة', page:null };
+      if (UP.ext) renderExt();
       planMsg('<b>مقدرتش أقرا أرقام من الصورة دي.</b> جرّب صورة أوضح أو اكتب العنابر بإيدك.', 'stop');
       $("uhint").innerHTML = '<b>مفيش أرقام اتقرت.</b> اكتب الإجمالي والعنابر بإيدك.';
       $("uhint").className = 'note stop';
@@ -1601,6 +1606,8 @@ async function readPdfPage(n){
       srcLabel = 'OCR على صفحة ' + n + ' من الـ PDF';
     }
     if (res.total === null && !Object.keys(res.holds).length){
+      UP.planRead = { total:null, totalFrom:null, holds:{}, src:'صفحة ' + n + ' من الـ PDF', page:n };
+      if (UP.ext) renderExt();
       planMsg('<b>صفحة ' + n + ' مفيهاش أرقام مقروءة.</b> جرّب صفحة تانية من فوق، أو اكتب العنابر بإيدك.', 'stop');
       return;
     }
@@ -1727,7 +1734,26 @@ function renderExt(){
     e.surveyRows ? srcPill("من الشيت", "ok") : srcPill("مفيش", "warn"));
   line("إجمالي المساح في الشيت", e.surveyTotal !== null ? fmt(e.surveyTotal) + " جرار" : "—",
     e.surveyTotal !== null ? srcPill("من شيت " + esc(e.surveyTotalSrc || ""), "ok") : srcPill("مش موجود", "warn"));
-  line("عنابر البلان", "—", srcPill("مش مقروء", "stop"));
+  var pr = UP.planRead;
+  if (!UP.plan){
+    line("عنابر البلان", "—", srcPill("مفيش بلان", "warn"));
+  } else if (!pr){
+    line("عنابر البلان", "بيقرا البلان…", srcPill("استنى", "warn"));
+  } else {
+    var hn = Object.keys(pr.holds || {}).map(Number).sort(function(a, b){ return a - b; });
+    if (hn.length){
+      line("عنابر البلان", hn.map(function(n){ return "ع" + n + " " + fmt(pr.holds[n]); }).join(" · "),
+        srcPill(esc(pr.src || "من البلان"), "ok"));
+    } else {
+      line("عنابر البلان", "—", srcPill("مش مقروء", "stop"));
+    }
+    if (pr.total !== null && pr.total !== undefined){
+      line("إجمالي البلان", fmt(pr.total) + " طن",
+        pr.totalFrom === "guess" ? srcPill("مرشح — مش متأكد", "warn") : srcPill(esc(pr.src || "من البلان"), "ok"));
+    } else {
+      line("إجمالي البلان", "—", srcPill("مش مقروء", "stop"));
+    }
+  }
 
   var f = e.form || {};
   var formRows = [
@@ -1753,8 +1779,19 @@ function renderExt(){
       : "الملف ده مفيهوش شيت مباشر أصلاً، فعدد النقلات لازم تكتبه بإيدك.");
   }
   if (UP.plan){
-    warn.push("الكارجو بلان اللي اترفع " + (UP.plan.pdf ? "PDF" : "صورة") +
-      "، والأداة مش بتقرا الأرقام من الصور. البلان معروض تحت عشان تقرا منه العنابر وتكتبها.");
+    var prw = UP.planRead;
+    if (prw){
+      var gotHolds = Object.keys(prw.holds || {}).length > 0;
+      var gotTotal = (prw.total !== null && prw.total !== undefined);
+      if (!gotHolds && !gotTotal){
+        warn.push("البلان (" + esc(prw.src || "") + ") مفيهوش أرقام اتقرت — اكتب الإجمالي وكميات العنابر بإيدك من الصورة اللي تحت.");
+      } else if (!gotHolds){
+        warn.push("البلان اتقرا (" + esc(prw.src || "") + ") و<b>إجمالي المركب بس</b> هو اللي اتقرا. " +
+          "كميات العنابر في الجدول مش مقروءة — اكتبها بإيدك من الصورة اللي تحت.");
+      } else if (!gotTotal){
+        warn.push("العنابر اتقرت من البلان (" + esc(prw.src || "") + ") لكن إجمالي المركب مش مقروء — اكتبه بإيدك.");
+      }
+    }
   } else {
     warn.push("لسه مرفعتش الكارجو بلان — العنابر لازم تتكتب من البلان.");
   }
