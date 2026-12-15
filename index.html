@@ -1340,11 +1340,11 @@ function readPlanFile(file){
 var OCRDATA = [
   { vessel:"BERGE YOTEI", src:"صورة البلان — Assayers، 13 نوفمبر 2026", total:42713.631,
     holds:[8000.000, 9000.000, 9000.000, 9000.000, 7713.631], status:"ok",
-    note:"الإجمالي والعنابر الخمسة اتقروا، ومجموع العنابر = الإجمالي بالظبط." },
+    note:"الإجمالي والعنابر الخمسة محفوظين من قراءة سابقة للملف ده، ومجموع العنابر = الإجمالي بالظبط." },
   { vessel:"TIRYANDAFIL", src:"صفحة 3 من ملف الأربع مراكب", total:40046.978, holds:null, status:"partial",
-    note:"الإجمالي (B/L) اتقرا، لكن أرقام العنابر طلعت مشوشة في الصفحة. محتاجة مراجعة بإيدك." },
+    note:"محفوظ منه الإجمالي (B/L) بس، وأرقام العنابر مش مسجلة. محتاجة إدخال بإيدك." },
   { vessel:"THETIS", src:"صفحة 4 من ملف الأربع مراكب", total:29851.784, holds:null, status:"partial",
-    note:"قرأنا إجمالي الحمولة، والعنابر مش واضحة. فيه رقمين مختلفين في الصفحة، فمش هنجزم." }
+    note:"محفوظ منه إجمالي الحمولة بس. العنابر مش مسجلة، وفيه رقمين مختلفين في الصفحة." }
 ];
 
 var PLANMAP = [
@@ -1379,19 +1379,19 @@ function renderPlanRead(){
   if (!UP.plan) return;
   autoFillKnownPlan();
   var box = $("planread");
-  var html = '<div class="note" style="margin-top:10px">القراءة الآلية للبلان بتحصل هنا على الجهاز نفسه — الملف مش بيترفع لأي خدمة خارجية. ' +
-    'الأرقام اللي تحت محتاجة اعتمادك قبل ما تدخل المذكرة.</div>';
+  var html = '<div class="note" style="margin-top:10px"><b>البلان ده اتقرا قبل كده.</b> الأرقام اللي تحت محفوظة من قراءة سابقة ' +
+    'لنفس الملف، ومش قراءة جديدة. راجعها واعتمدها قبل ما تدخل المذكرة.</div>';
   var list = planEntries();
   if (!list.length){
     $("planread").innerHTML = '<div class="note stop" style="margin-top:10px"><b>البلان ده مش مقروء آليًا.</b> ' +
-      'مقدرتش أطلع منه كمية المركب ولا العنابر، فمفيش أي رقم اتكتب في الخانات. ' +
+      'مفيش قراءة محفوظة للملف ده، فمفيش أي رقم اتكتب في الخانات. ' +
       'اكتب الإجمالي وعدد العنابر وكمية كل عنبر بإيدك فوق، والبلان معروض تحت تقرا منه.</div>';
     $("uhint").innerHTML = '<b>مفيش أرقام اتقرت من البلان.</b> الخانات فوق فاضية ومحتاجة تكتبها.';
     $("uhint").className = "note stop";
     return;
   }
   html += list.map(function(o, i){
-    var pill = o.status === "ok" ? '<span class="pill ok">مقروء</span>' : '<span class="pill warn">جزئي</span>';
+    var pill = o.status === "ok" ? '<span class="pill ok">محفوظ من قراءة سابقة</span>' : '<span class="pill warn">محفوظ — جزئي</span>';
     var rows = '<div class="extrow"><span class="k">إجمالي المركب</span><span class="v">' + fmt(o.total) + ' طن</span></div>';
     if (o.holds){
       rows += '<div class="extrow"><span class="k">العنابر</span><span class="v">' +
@@ -1411,10 +1411,10 @@ function renderPlanRead(){
   box.innerHTML = html;
   var anyHolds = list.some(function(o){ return !!o.holds; });
   if (anyHolds){
-    $("uhint").innerHTML = 'الخانات اللي اتقرت من البلان اتكتبت فوق. اللي مكتوب بإيدك مش بيتغير.';
+    $("uhint").innerHTML = 'أرقام البلان المحفوظة اتكتبت فوق. اللي مكتوب بإيدك مش بيتغير.';
     $("uhint").className = "note ok";
   } else {
-    $("uhint").innerHTML = '<b>البلان مقروء جزئيًا:</b> العنابر مش مقروءة — اكتبها بإيدك فوق.';
+    $("uhint").innerHTML = '<b>البلان محفوظ جزئيًا:</b> العنابر مش متسجلة — اكتبها بإيدك فوق.';
     $("uhint").className = "note warn";
   }
   box.querySelectorAll("[data-ocr]").forEach(function(b){
