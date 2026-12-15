@@ -225,8 +225,17 @@ function parsePlan(text){
       if(got.length>=cnt){got.slice(0,cnt).forEach((v,idx)=>{holds[idx+1]=v});break}
     }
   }
+  let vessel=null;
+  const vseg=t.match(/Vessel\s*[:.]?\s*([\s\S]{0,70}?)(?=\bLoad\s*Port|\bCargo\b|\bDischarge|\bTotal\b|\bDate\b|$)/i);
+  if(vseg){
+    let v=vseg[1].replace(/[|\[\]{}<>]/g,' ').replace(/\s+/g,' ').trim();
+    v=v.replace(/^(?:[A-Z]{1,3}\s+)?(?=[A-Z]{3,})/,'');                 // flag/prefix noise like BR / EA / ES
+    v=v.replace(/\b(?:MV|M\/V|FLAG|PORT)\b/gi,' ').replace(/!+\s*$/,'I').replace(/!/g,'I');
+    v=v.replace(/[^A-Za-z0-9'\- ]+/g,' ').replace(/\s+/g,' ').trim();
+    if(v.length>=3&&/[A-Za-z]{3,}/.test(v))vessel=v;
+  }
   const mv=t.match(/Vessel\s*[:.]?\s*(?:MV\s+)?([A-Z][A-Za-z0-9'\-]*(?:\s+[A-Z][A-Za-z0-9'\-]*){0,3})/i);
-  let vessel=mv?mv[1].replace(/\s+/g,' ').trim():null;
+  if(!vessel&&mv)vessel=mv[1].replace(/\s+/g,' ').trim();
   if(vessel)vessel=vessel.replace(/^[A-Za-z]{1,2}\s+(?=[A-Za-z]{3,})/,'').split(/\s+/).filter(w=>!/^(date|port|load|discharge|cargo|reference|vessel|loa|mt|tonnes|tons|hold|total|ref)$/i.test(w)).join(' ').trim();
   return {total,vessel,holds};
 }
@@ -279,9 +288,15 @@ async function readPlanFile(file){
     if(hn.length){S.holds=[1,2,3,4,5].map(n=>res.holds[n]!=null?res.holds[n]:0)}
     persist();init();
     const sum=hn.reduce((a,n)=>a+res.holds[n],0);
+    let warn='';
+    S.planCls='ok';
+    if(res.total!==null&&hn.length&&Math.abs(sum-res.total)>1)
+      warn=' · تحذير: مجموع العنابر '+fmt(sum)+' مش مطابق لكمية المركب '+fmt(res.total)+' (فرق '+fmt(Math.abs(sum-res.total))+') — راجع الأرقام قبل ما تعتمدها';
     msg('اتقرا: مركب '+(res.vessel||'—')+' · كمية المركب '+(res.total!==null?fmt(res.total):'مش مقروءة')+
       (hn.length?' · العنابر '+hn.map(n=>n+':'+fmt(res.holds[n])).join(' · ')+' (المجموع '+fmt(sum)+')':' · العنابر مش مقروءة')+
-      (angle?' · بعد لف '+angle+'°':''));
+      (angle?' · بعد لف '+angle+'°':'')+warn);
+    if(warn){const e=document.getElementById('planmsg');if(e)e.className='m warn';S.planCls='warn'}
+    S.planMsg=(document.getElementById('planmsg')||{}).textContent||'';persist();
   }catch(e){err('القراءة وقفت: '+(e&&e.message?e.message:e))}
 }
 /* ---------- قراءة شيت المباشر والمساح ---------- */
@@ -289,7 +304,7 @@ const normAr=x=>String(x==null?'':x).replace(/[\u0640\u064B-\u0652\u0670]/g,'').
 const SHEET_LABEL=/مرك|كمي|العمي|اجمال|مساح/;
 function parseSheet(ws){
   const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
-  const out={trips:0,sum:0,ships:{},vessel:'',vq:null,label:''};
+  const out={trips:0,sum:0,ships:{},vessel:'',vq:null,label:'',customer:''};
   let hdr=-1,qtyCol=5,shipCol=7,billCol=2;
   for(let i=0;i<rows.length;i++){
     const r=rows[i].map(c=>String(c==null?'':c).trim().toLowerCase());
@@ -306,8 +321,11 @@ function parseSheet(ws){
       if(/مرك/.test(c0)&&typeof v==='string'&&v.trim()&&!/كمي/.test(c0))out.vessel=out.vessel||v.trim();
       if(/كمي/.test(c0)&&typeof v==='number')out.vq=v;
       if(/مساح/.test(c0)&&typeof v==='number')out.label='مساح: '+v;
+      if(/عميل/.test(c0)&&typeof v==='string'&&v.trim())out.customer=out.customer||v.trim();
       continue;
     }
+    const c1=normAr(r[1]);
+    if(!out.customer&&/حديد|شركة|مصانع|مقاول/.test(c1)&&c1.length>3)out.customer=c1;
     const q=r[qtyCol], b=r[billCol];
     if(typeof q==='number'&&isFinite(q)&&q>0){
       out.trips++; out.sum+=q;
@@ -342,8 +360,7 @@ async function readSheetFile(file){
       if(!x.trips){notes.push('شيت «'+part+'» مفيهوش ولا صف فيه كمية — الخانات سيبتها فاضية');return false}
       if(ref&&Object.keys(x.ships).length&&!Object.keys(x.ships).some(k=>vesselMatch(k,ref))){
         const who=S.vessel?('وانت شغال على '+S.vessel):('والمركب المكتوب في الشيت نفسه '+ref);
-        warns.push('صفوف «'+part+'» كلها باسم مركب تاني ('+shipsOf(x)+') '+who+' — '+x.trips+' صفوف بمجموع '+fmt(x.sum)+' طن، مش هتتحسب. لو عايزها اكتبها بإيدك');
-        return false;
+        warns.push('تحذير: صفوف «'+part+'» كلها باسم مركب تاني ('+shipsOf(x)+') '+who+' — استخدمتها زي ما هي ('+x.trips+' صفوف · '+fmt(x.sum)+' طن)، راجعها لو مش هي');
       }
       return true;
     }
@@ -358,6 +375,20 @@ async function readSheetFile(file){
       notes.push('المساح من شيت «'+sn.trim()+'»: '+SV.trips+' جرار · مجموع '+fmt(SV.sum)+' طن، وسعر الجرار '+fmt(num(S.st))+' جنيه زي ما هو');
     }
 
+    const cust=(SV&&SV.customer)||(D&&D.customer)||'';
+    if(cust&&!String(S.customer||'').trim()){S.customer=cust;notes.push('العميل من الشيت: '+cust)}
+    const dtNow=(num(S.dtTrips)>0)?r3(num(S.dtTotal)/num(S.dtTrips)):num(S.dt);
+    if(dtNow>0)S.dt=dtNow;
+    if(num(S.svCount)>0||num(S.dtTrips)>0){
+      let didS=false,didD=false;
+      S.wheel.forEach(c=>{
+        if(num(S.svCount)>0&&String(c.survey==null?'':c.survey).trim()===''){c.survey=String(S.svCount);didS=true}
+        if(num(S.dtTrips)>0&&String(c.dirTrips==null?'':c.dirTrips).trim()===''){c.dirTrips=String(S.dtTrips);didD=true}
+        if(dtNow>0&&String(c.dirRate==null?'':c.dirRate).trim()===''){c.dirRate=String(dtNow);didD=true}
+      });
+      if(didS)notes.push('عدد جرارات المساح اتحط أوتوماتيك من الشيت ('+S.svCount+')');
+      if(didD)notes.push('المباشر اتحط أوتوماتيك: '+S.dtTrips+' نقلة × '+fmt(dtNow)+' طن = '+fmt(r3(num(S.dtTrips)*dtNow))+' طن');
+    }
     const vq=(D&&D.vq)||(SV&&SV.vq);
     if(vq&&S.vq){
       const a=+String(S.vq).replace(/[^\d.]/g,''), d=Math.abs(a-vq);
@@ -365,8 +396,9 @@ async function readSheetFile(file){
       else notes.push('كمية المركب في الشيت '+fmt(vq)+' طن — مطابقة للبلان');
     }
 
+    S.sheetMsg=notes.concat(warns).join(' · '); S.sheetCls=warns.length?'warn':'ok';
     persist(); init();
-    msg(notes.concat(warns).join(' · '), warns.length?'warn':'ok');
+    msg(S.sheetMsg,S.sheetCls);
   }catch(e){msg('قراءة الشيت وقفت: '+(e&&e.message?e.message:e),'bad')}
 }
 /* ---------- UI ---------- */
@@ -558,10 +590,10 @@ function init(){
   if(num(S.dtTrips)>0)S.dt=r3(num(S.dtTotal)/num(S.dtTrips));
   top.append(h('div',{class:'dir'},h('b',null,'شيت المباشر والمساح (Excel) — بيملا إجمالي المباشر وعدد النقلات وعدد الجرارات'),
     h('input',{type:'file',accept:'.xlsx,.xls,.csv',onchange:e=>{const f=e.target.files&&e.target.files[0];if(f)readSheetFile(f)}}),
-    h('div',{id:'sheetmsg',class:'m'})));
+    h('div',{id:'sheetmsg',class:'m '+(S.sheetCls||'')},S.sheetMsg||'')));
   top.append(h('div',{class:'dir'},h('b',null,'الكارجو بلان (PDF أو صورة) — بيملا كمية المركب وكميات العنابر'),
     h('input',{type:'file',accept:'.pdf,.jpg,.jpeg,.png',onchange:e=>{const f=e.target.files&&e.target.files[0];if(f)readPlanFile(f)}}),
-    h('div',{id:'planmsg',class:'m'})));
+    h('div',{id:'planmsg',class:'m '+(S.planCls||'')},S.planMsg||'')));
   top.append(g,(num(S.dtTotal)>0&&num(S.dtTrips)>0)
     ? h('div',{class:'m ok'},'متوسط النقلة = '+fmt(num(S.dtTotal))+' ÷ '+fmt(num(S.dtTrips))+' = '+fmt(num(S.dt))+' طن')
     : h('div',{class:'m'},'متوسط النقلة: محتاج إجمالي المباشر وعدد النقلات — من الشيت أو بإيدك'),
