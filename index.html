@@ -213,7 +213,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١٤ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١٥ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -284,6 +284,10 @@
 <!-- ============ BUILD ============ -->
 <section class="panel" id="build">
   <input type="hidden" id="contractor" value="">
+  <input type="hidden" id="msCount" value=""><input type="hidden" id="msRate" value="">
+  <input type="hidden" id="ktTrips" value=""><input type="hidden" id="ktTons" value="">
+  <input type="hidden" id="subName" value=""><input type="hidden" id="subLoads" value=""><input type="hidden" id="subRate" value="">
+  <input type="hidden" id="dirTrips" value=""><input type="hidden" id="dirTons" value="">
   <input type="hidden" id="holds" value="">
 
   <div class="card">
@@ -365,91 +369,8 @@
   </div>
 
   <!-- transport deductions -->
-  <div class="card" id="cardTransport">
-    <h2><span class="n">٤</span>الخصومات</h2>
-    <p class="hint">
-      كل رقم هنا بيتكتب بإيدك. مفيش معدل مفروض جوه الأداة، والخانة اللي تفضل فاضية بتطلع «—»
-      ومش بتدخل في الصافي.
-    </p>
-
-    <div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px">
-      <div style="font-weight:700; margin-bottom:2px">جرارات المساح <span class="pill warn" id="msPill">مش محدد</span></div>
-      <div class="grid3" style="margin-top:8px">
-        <div>
-          <label class="fld">عدد الجرارات</label>
-          <input type="number" id="msCount" step="1" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">طن لكل جرار</label>
-          <input type="number" id="msRate" value="30" step="0.001" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">الإجمالي (طن)</label>
-          <input type="text" id="msTotal" readonly value="—" style="background:#f4f7fa">
-        </div>
-      </div>
-    </div>
-
-    <div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px">
-      <div style="font-weight:700; margin-bottom:2px">كتل <span class="pill warn" id="ktPill">مش محدد</span></div>
-      <div class="grid2" style="margin-top:8px">
-        <div>
-          <label class="fld">عدد نقلات الكتل</label>
-          <input type="number" id="ktTrips" step="1" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">إجمالي الكتل (طن)</label>
-          <input type="number" id="ktTons" step="0.001" placeholder="—">
-        </div>
-      </div>
-    </div>
-
-    <div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px">
-      <div style="font-weight:700; margin-bottom:2px">المباشر <span class="pill warn" id="dirPill">مش محدد</span></div>
-      <div class="grid2" style="margin-top:8px">
-        <div>
-          <label class="fld">عدد نقلاته</label>
-          <input type="number" id="dirTrips" step="1" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">كميته (طن)</label>
-          <input type="number" id="dirTons" step="0.001" placeholder="محسوبة من الإجمالي">
-        </div>
-      </div>
-    </div>
-
-    <div style="border:1px solid var(--line); border-radius:10px; padding:12px">
-      <div style="font-weight:700; margin-bottom:2px">مقاول فرعي <span class="pill warn" id="subPill">مش محدد</span></div>
-      <div class="grid2" style="margin-top:8px">
-        <div>
-          <label class="fld">اسم المقاول الفرعي</label>
-          <input type="text" id="subName" placeholder="مثال: إبراهيم يونس">
-        </div>
-        <div>
-          <label class="fld">عدد النقلات</label>
-          <input type="number" id="subLoads" step="1" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">طن لكل نقلة</label>
-          <input type="number" id="subRate" step="0.001" placeholder="—">
-        </div>
-        <div>
-          <label class="fld">الإجمالي (طن)</label>
-          <input type="text" id="subTotal" readonly value="—" style="background:#f4f7fa">
-        </div>
-      </div>
-    </div>
-
-    <div class="sum" style="background:#f2f8fc; margin-top:14px">
-      <span>الصافي (طن)</span>
-      <b id="netqty" class="big">—</b>
-    </div>
-    <div id="netcheck"></div>
-  </div>
-
-  <!-- winch extras -->
   <div class="card" id="cardWinch" style="display:none">
-    <h2><span class="n">٥</span>بيانات السعر</h2>
+    <h2><span class="n">٤</span>بيانات السعر</h2>
     <p class="hint">
       دي خانات مذكرة اعتماد السعر. الأداة بتعرضها زي ما هي و<b>مش بتحسب مبلغ</b>،
       لأنه مفيش قاعدة مثبتة بتربط الطن بالفلوس.
@@ -473,7 +394,7 @@
   </div>
 
   <div class="card" id="cardMemo">
-    <h2><span class="n">٦</span>المعاينة</h2>
+    <h2><span class="n">٥</span>المعاينة</h2>
     <div id="memowrap">
       <div class="note">اكتب اسم المقاول وكمية المركب، والمعاينة هتظهر هنا.</div>
     </div>
@@ -949,7 +870,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     };
     $("opnote").textContent = notes[state.op];
     var isAcct = (state.op === "transport");
-    $("cardTransport").style.display = isAcct ? "" : "none";
+    if ($("cardTransport")) $("cardTransport").style.display = isAcct ? "" : "none";
     $("cardWinch").style.display = (state.op === "winch") ? "" : "none";
     var needsUnit = (state.op === "direct" || state.op === "survey" || state.op === "grab");
     $("cardUnit").style.display = needsUnit ? "" : "none";
@@ -981,18 +902,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     // deduction totals
     var c = calc();
-    $("msTotal").value = (c.msT === null) ? "—" : fmt(c.msT);
-    $("subTotal").value = (c.subT === null) ? "—" : fmt(c.subT);
+    if ($("msTotal")) $("msTotal").value = (c.msT === null) ? "—" : fmt(c.msT);
+    if ($("subTotal")) $("subTotal").value = (c.subT === null) ? "—" : fmt(c.subT);
 
     function pill(id, done, txtDone, txtNo){
       var e = $(id);
+      if (!e) return;
       if (done){ e.className = "pill ok"; e.textContent = txtDone; }
       else { e.className = "pill warn"; e.textContent = txtNo; }
     }
-    pill("msPill", c.msT !== null, "محدد", "مش محدد");
-    pill("ktPill", c.ktT !== null, "محدد", "مش محدد");
+    if ($("msPill")) pill("msPill", c.msT !== null, "محدد", "مش محدد");
+    if ($("ktPill")) pill("ktPill", c.ktT !== null, "محدد", "مش محدد");
     if ($("dirPill")) pill("dirPill", c.dirT !== null, "محدد", "مش محدد");
-    pill("subPill", c.subT !== null, "محدد", "مش محدد");
+    if ($("subPill")) pill("subPill", c.subT !== null, "محدد", "مش محدد");
 
     // start qty
     var st = startQty();
