@@ -52,6 +52,8 @@ button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--bd);
 .rblock{border:1px dashed #cfd8e3;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fbfdff}
 .rblock .rt{display:block;margin:0 0 6px;color:#0b4a6f;font-size:15px}
 input.tot{background:#eef7ee;font-weight:700;text-align:center;color:#125c2b}
+.subrow{border-top:1px dashed #cfd8dc;padding-top:8px;margin-top:8px;position:relative}
+.subrow .b3{width:100%;margin-top:4px}
 </style></head><body><main>
 <h1>مولّد المذكرات <small>بيشتغل أوفلاين، ومفيش حاجة بتتبعت لأي حته</small></h1>
 <div class="top" id="top"></div><div id="checks"></div>
@@ -130,8 +132,8 @@ function wheelLines(S,c){
   const parts=[],bul=[];
   rows.forEach(rw=>{const v=T(rw[1],rw[2]);if(v!==null&&v>0){bul.push(`كمية ${rw[0]} = ${rw[1]} x ${fmt(num(rw[2]))} = ${fmt(v)} طن`);parts.push(v)}});
   if(num(c.blocks)>0){bul.push(`كتل = ${f3(num(c.blocks))} طن`);parts.push(num(c.blocks))}
-  const subV=T(c.subTrips,c.subRate);
-  if(subV!==null&&subV>0){bul.push(`كمية المقاول الفرعي ${(c.subName||'').trim()} = ${c.subTrips} x ${fmt(num(c.subRate))} = ${fmt(subV)} طن`);parts.push(subV)}
+  (c.subs||[]).forEach(s=>{const v=T(s.trips,s.rate);
+    if(v!==null&&v>0){bul.push(`كمية المقاول الفرعي ${(s.name||'').trim()} = ${s.trips} x ${fmt(num(s.rate))} = ${fmt(v)} طن`);parts.push(v)}})
   const ded=parts.reduce((a,b)=>a+b,0), net=r3(g-ded);
   out.bul.push.apply(out.bul,bul);
   out.bul.push(`كمية المقاول = ${fmt(g)}${parts.length?' – '+parts.map(x=>fmt(x)).join(' – '):''} = ${fmt(net)} طن`);
@@ -197,6 +199,7 @@ const DEF={vessel:'',customer:'',vq:'',date:new Date().toISOString().slice(0,10)
  wheel:[],exc:[],grab:[],winch:[]};
 let S;try{S=JSON.parse(localStorage.getItem('memo_v1')||'null')}catch(e){}
 if(!S||!S.holds)S=JSON.parse(JSON.stringify(DEF));
+(S.wheel||[]).forEach(c=>{if(!Array.isArray(c.subs))c.subs=((String(c.subName||'').trim()||String(c.subTrips||'').trim()||String(c.subRate||'').trim())?[{name:c.subName||'',trips:c.subTrips||'',rate:c.subRate||''}]:[])})
 const persist=()=>{try{localStorage.setItem('memo_v1',JSON.stringify(S))}catch(e){}};
 /* ---------- قراءة الكارجو بلان (PDF أو صورة) ---------- */
 function pnum(t){if(t==null)return null;t=String(t).replace(/\s/g,'').replace(/[^0-9.,]/g,'').replace(/[.,]+$/,'');if(!t)return null;
@@ -500,7 +503,7 @@ function buildPdf(images){
   push(enc(t));
   return new Blob(out,{type:'application/pdf'});
 }
-const TKEYS=[['survey','msRate'],['dirTrips','dirRate'],['coTrips','coRate'],['tagTrips','tagRate'],['subTrips','subRate']];
+const TKEYS=[['survey','msRate'],['dirTrips','dirRate'],['coTrips','coRate'],['tagTrips','tagRate']];
 function refreshTotals(){
   document.querySelectorAll('#sec-wheel .card').forEach((card,ci)=>{
     const c=S.wheel[ci]; if(!c)return;
@@ -513,6 +516,13 @@ function refreshTotals(){
       const A=String(cnt==null?'':cnt).trim(), B=String(rate==null?'':rate).trim();
       inp.value=(A!==''&&B!=='')?fmt(r3(num(A)*num(B))):'';
     });
+    card.querySelectorAll('.subrow').forEach((rw,si)=>{const sb=(c.subs||[])[si];if(!sb)return;
+      const inp=rw.querySelector('input.tot');if(!inp)return;
+      const A=String(sb.trips==null?'':sb.trips).trim(),B=String(sb.rate==null?'':sb.rate).trim();
+      inp.value=(A!==''&&B!=='')?fmt(r3(num(A)*num(B))):'';});
+    const ss=card.querySelector('.subsum');
+    if(ss){const tt=(c.subs||[]).reduce((a,sb)=>{const A=String(sb.trips==null?'':sb.trips).trim(),B=String(sb.rate==null?'':sb.rate).trim();return a+((A!==''&&B!=='')?r3(num(A)*num(B)):0)},0);
+      ss.textContent='عدد المقاولين الفرعيين: '+(c.subs||[]).length+' · إجمالي خصمهم: '+fmt(r3(tt))+' طن';}
   });
 }
 let PV=[];function refreshPv(){PV.forEach(([pre,k,c])=>{pre.textContent=preview(k,c)});refreshTotals()}
@@ -548,13 +558,21 @@ function card(k,i){const c=S[k][i];const el=h('div',{class:'card'});
     el.append(row('عجل الشركة',c,'coTrips','coRate',phRate,''));
     el.append(row('التاج ماستر',c,'tagTrips','tagRate',phRate,''));
     el.append(h('div',{class:'grid'},field('كتل (طن) — اختياري',c,'blocks',{type:'number'})));
-    const subT=tot(c.subTrips,c.subRate);
-    el.append(h('div',{class:'rblock'},h('b',{class:'rt'},'المقاول الفرعي'),
-      h('div',{class:'grid'},
-        field('اسم المقاول الفرعي',c,'subName'),
-        field('عدد النقلات',c,'subTrips',{type:'number'}),
-        field('وزن النقلة (طن)',c,'subRate',{type:'number'}),
-        h('label',{class:'f'},h('span',null,'الإجمالي (طن)'),h('input',{class:'tot',readonly:'',value:subT===null?'':fmt(subT)})))));
+    const subs=c.subs||(c.subs=[]);
+    const subSum=subs.reduce((a,sb)=>{const v=tot(sb.trips,sb.rate);return a+(v||0)},0);
+    el.append(h('div',{class:'rblock'},
+      h('b',{class:'rt'},'المقاول الفرعي'),
+      ...subs.map((sb,si)=>{
+        const st=tot(sb.trips,sb.rate);
+        return h('div',{class:'subrow'},
+          h('div',{class:'grid'},
+            field('اسم المقاول الفرعي',sb,'name'),
+            field('عدد النقلات',sb,'trips',{type:'number'}),
+            field('وزن النقلة (طن)',sb,'rate',{type:'number'}),
+            h('label',{class:'f'},h('span',null,'الإجمالي (طن)'),h('input',{class:'tot',readonly:'',value:st===null?'':fmt(st)})),
+            h('button',{class:'b3',onclick:()=>{subs.splice(si,1);persist();render()}},'مسح السطر')));}),
+      h('button',{class:'add',onclick:()=>{subs.push({name:'',trips:'',rate:''});persist();render()}},'+ إضافة مقاول فرعي'),
+      h('div',{class:'m subsum'},'عدد المقاولين الفرعيين: '+subs.length+' · إجمالي خصمهم: '+fmt(r3(subSum))+' طن')));
   }
   if(k==='grab'||k==='winch'){const g3=h('div',{class:'grid'});g3.append(field('كمية المقاول (طن)',c,'qty',{type:'number'}));el.append(g3)}
   if(k==='winch'){const d=h('details',null,h('summary',null,'باقي خانات المذكرة (سعر، بونص، مكافأة، رصيف…)'));const g4=h('div',{class:'grid'});
@@ -569,14 +587,16 @@ function renderChecks(){const box=$('#checks');box.innerHTML='';const msgs=[];
     if(dup.length)msgs.push(['warn',`${lab}: عنبر ${dup.join('، ')} متكرر عند أكتر من مقاول`]);
     if(!free.length&&!dup.length)msgs.push(['ok',`${lab}: العنابر الخمسة موزعة صح`])});
   S.wheel.forEach(c=>{try{const L=wheelLines(S,c);if(L.net<0)msgs.push(['bad',`${c.name}: الصافي سالب`])}catch(e){}
-    [['المساح',c.survey,c.msRate],['المباشر',c.dirTrips,c.dirRate],['عجل الشركة',c.coTrips,c.coRate],['التاج ماستر',c.tagTrips,c.tagRate],['المقاول الفرعي',c.subTrips,c.subRate]]
+    [['المساح',c.survey,c.msRate],['المباشر',c.dirTrips,c.dirRate],['عجل الشركة',c.coTrips,c.coRate],['التاج ماستر',c.tagTrips,c.tagRate]]
       .forEach(rw=>{const A=String(rw[1]==null?'':rw[1]).trim(),B=String(rw[2]==null?'':rw[2]).trim();
-        if((A!=='')!==(B!==''))msgs.push(['warn',`${c.name||'مقاول'}: سطر ${rw[0]} ناقص — لازم عدد ووزن مع بعض`])})});
+        if((A!=='')!==(B!==''))msgs.push(['warn',`${c.name||'مقاول'}: سطر ${rw[0]} ناقص — لازم عدد ووزن مع بعض`])});
+    (c.subs||[]).forEach(sb=>{const A=String(sb.trips==null?'':sb.trips).trim(),B=String(sb.rate==null?'':sb.rate).trim();
+        if((A!=='')!==(B!==''))msgs.push(['warn',`${c.name||'مقاول'}: سطر مقاول فرعي ${(sb.name||'').trim()||'بدون اسم'} ناقص — لازم عدد ووزن مع بعض`])})});
   msgs.forEach(([t,m])=>box.append(h('div',{class:'m '+t},m)))}
 function render(){
   PV=[];
   ['wheel','exc','grab','winch'].forEach(k=>{const box=$('#sec-'+k);box.innerHTML='';S[k].forEach((c,i)=>box.append(card(k,i)));
-    box.append(h('button',{class:'add',onclick:()=>{S[k].push(k==='winch'?{name:'',qty:S.vq}:(k==='wheel'?{name:'',holds:[],survey:(S.svCount||''),msRate:'',dirTrips:'',dirRate:(S.dt||''),coTrips:'',coRate:'',tagTrips:'',tagRate:'',subName:'',subTrips:'',subRate:''}:{name:'',holds:[]}));persist();render()}},'+ إضافة '+(k==='grab'?'مهندس':'مقاول')))});
+    box.append(h('button',{class:'add',onclick:()=>{S[k].push(k==='winch'?{name:'',qty:S.vq}:(k==='wheel'?{name:'',holds:[],survey:(S.svCount||''),msRate:'',dirTrips:'',dirRate:(S.dt||''),coTrips:'',coRate:'',tagTrips:'',tagRate:'',subName:'',subTrips:'',subRate:'',subs:[{name:'',trips:'',rate:''}]}:{name:'',holds:[]}));persist();render()}},'+ إضافة '+(k==='grab'?'مهندس':'مقاول')))});
   renderChecks();refreshTotals()}
 function init(){
   const top=$('#top');top.innerHTML='';
