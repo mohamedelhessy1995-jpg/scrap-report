@@ -201,6 +201,56 @@ let S;try{S=JSON.parse(localStorage.getItem('memo_v1')||'null')}catch(e){}
 if(!S||!S.holds)S=JSON.parse(JSON.stringify(DEF));
 (S.wheel||[]).forEach(c=>{if(!Array.isArray(c.subs))c.subs=((String(c.subName||'').trim()||String(c.subTrips||'').trim()||String(c.subRate||'').trim())?[{name:c.subName||'',trips:c.subTrips||'',rate:c.subRate||''}]:[])})
 const persist=()=>{try{localStorage.setItem('memo_v1',JSON.stringify(S))}catch(e){}};
+function planLabel(p){
+  const hn=Object.keys((p&&p.holds)||{}).map(Number).sort((a,b)=>a-b);
+  return 'صفحة '+p.page+' — '+(p.vessel||'من غير اسم مركب')+
+    (p.total!=null?' · '+fmt(p.total)+' طن':' · الكمية مش مقروءة')+
+    (hn.length?' · '+hn.length+' عنابر: '+hn.map(n=>fmt(p.holds[n])).join(' / '):' · مفيش عنابر (كمية واحدة بس)');
+}
+function planPickNode(){
+  const ps=S.planPages||[];
+  const box=h('div',{id:'planpick'});
+  if(ps.length<2)return box;
+  const sel=h('select',{style:'width:100%;padding:10px;margin-top:8px;border:1px solid #cfd8dc;border-radius:8px;font:14px Arial;direction:rtl',
+    onchange:e=>{S.planPick=+e.target.value;applyPlanPick()}});
+  ps.forEach((q,k)=>{const o=h('option',{value:String(k)},planLabel(q));if(k===(S.planPick||0))o.selected=true;sel.append(o)});
+  box.append(h('div',{class:'m'},'الملف فيه أكتر من مركب — اختار المركب اللي الكارت يشتغل عليه:'),sel);
+  return box;
+}
+function applyPlanPick(){
+  const ps=S.planPages||[];if(!ps.length)return;
+  const idx=Math.min(Math.max(S.planPick||0,0),ps.length-1);S.planPick=idx;
+  const p=ps[idx]||{};
+  if(p.vessel)S.vessel=p.vessel;
+  if(p.total!=null)S.vq=String(p.total);
+  const hn=Object.keys(p.holds||{}).map(Number).sort((a,b)=>a-b);
+  if(hn.length)S.holds=hn.map(n=>p.holds[n]!=null?p.holds[n]:0);
+  else if(p.total!=null)S.holds=[p.total];
+  const sum=hn.reduce((a,n)=>a+(p.holds[n]||0),0);
+  const lines=['البلان: '+(S.planName||'')+' ('+ps.length+(ps.length===1?' صفحة':' صفحات')+')'];
+  ps.forEach((q,k)=>lines.push((k===idx?'▸ ':'• ')+planLabel(q)));
+  let cls='ok';
+  const miss=[];
+  if(!p.vessel)miss.push('اسم المركب');
+  if(p.total==null)miss.push('كمية المركب');
+  if(!hn.length)miss.push('العنابر');
+  if(hn.length&&p.total!=null&&Math.abs(sum-p.total)<=1.5)lines.push('العنابر اتجمعت ومجموعها '+fmt(sum)+' = كمية المركب · راجع ترتيبها على الصورة (رقم كل عنبر)');
+  if(hn.length&&p.total!=null&&Math.abs(sum-p.total)>1){
+    lines.push('تحذير: مجموع العنابر '+fmt(sum)+' مش مطابق لكمية المركب '+fmt(p.total)+' (فرق '+fmt(Math.abs(sum-p.total))+') — راجع الأرقام قبل ما تعتمدها');
+    cls='warn';
+  }
+  if(hn.length===1)lines.push('عنبر واحد · '+fmt(p.holds[1])+' طن');
+  else if(hn.length>1)lines.push(hn.length+' عنابر · '+hn.map(n=>fmt(p.holds[n])).join(' / ')+' · المجموع '+fmt(sum));
+  if(!hn.length&&p.total!=null)lines.push('عنبر واحد · '+fmt(p.total)+' طن (الصفحة فيها كمية واحدة بس)');
+  if(!hn.length&&p.near){
+    lines.push('صف العنابر مش متطابق: قريت 4 عنابر '+p.near.vals.map(fmt).join(' / ')+' مجموعهم '+fmt(p.near.sum)+' — الناقص '+fmt(p.near.missing)+' عشان المجموع يساوي كمية المركب. الرقم ده مش مقروء من الصورة، راجعه على الأصل واكتبه');
+    cls='warn';
+  }
+  if(miss.length){lines.push('ناقص في الصفحة '+p.page+': '+miss.join(' · '));if(cls==='ok')cls='warn'}
+  if(!p.vessel&&p.total==null&&!hn.length){cls='bad';lines.push('الصفحة دي مقروءتش خالص — جرّب صورة أوضح أو ابعتها لينا')}
+  S.planMsg=lines.join('\n');S.planCls=cls;
+  persist();init();
+}
 /* ---------- قراءة الكارجو بلان (PDF أو صورة) ---------- */
 function pnum(t){if(t==null)return null;t=String(t).replace(/\s/g,'').replace(/[^0-9.,]/g,'').replace(/[.,]+$/,'');if(!t)return null;
   const dots=(t.match(/\./g)||[]).length,commas=(t.match(/,/g)||[]).length;let v;
@@ -210,11 +260,142 @@ function pnum(t){if(t==null)return null;t=String(t).replace(/\s/g,'').replace(/[
   else if(commas===1){const p2=t.split(',');if(p2[1].length===3){const j=parseFloat(p2.join('')),d=parseFloat(p2[0]+'.'+p2[1]);v=(j>200000&&d>=100&&d<=200000)?d:j}else v=parseFloat(t.replace(',','.'))}
   else v=parseFloat(t);
   return isFinite(v)?v:null}
+function tsvWords(tsv){
+  const out=[];
+  String(tsv||'').split(/\r?\n/).forEach(line=>{
+    const q=line.split('\t');
+    if(q.length>=12&&q[0]==='5'){const t=(q[11]||'').trim();if(t)out.push({left:+q[6],top:+q[7],w:+q[8],h:+q[9],conf:+q[10],text:t})}
+  });
+  return out;
+}
+async function ocrCell(worker,canvas,x,y,w,h,sc){
+  const cv=document.createElement('canvas');
+  cv.width=Math.max(8,Math.round(w*sc));cv.height=Math.max(8,Math.round(h*sc));
+  const cx=cv.getContext('2d');cx.imageSmoothingEnabled=true;
+  cx.drawImage(canvas,x,y,w,h,0,0,cv.width,cv.height);
+  try{
+    const r=await worker.recognize(cv,{tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.,'},{text:true});
+    return pnum((r.data.text||'').replace(/\s/g,''));
+  }catch(e){return null}
+}
+async function readHoldStrip(canvas,total,worker){
+  if(!worker||total==null||!canvas)return null;
+  let words=[];
+  try{const r=await worker.recognize(canvas,{},{text:false,tsv:true});words=tsvWords(r.data.tsv||'')}catch(e){return null}
+  if(words.length<3)return null;
+  const tol=Math.max(1.5,Math.abs(total)*0.0005);
+  const toks=words.map(x=>{const t=x.text.replace(/\s/g,'').replace(/^[^0-9]+/,'').replace(/[^0-9.,]+$/,'');
+      return {left:x.left,top:x.top,w:x.w,h:x.h,cy:x.top+x.h/2,text:t,v:/^[0-9][0-9.,]{3,}$/.test(t)?pnum(t):null}})
+    .filter(x=>x.v!=null&&x.v>=total*0.02&&x.v<=total*1.2);
+  if(toks.length<2)return null;
+  let best=null;
+  const seen=new Set();
+  for(const anchor of toks){
+    const band=toks.filter(x=>Math.abs(x.cy-anchor.cy)<=Math.max(anchor.h*1.3,14));
+    if(band.length<2||band.length>14)continue;
+    const key=band.map(x=>x.left+':'+x.top).sort().join('|');
+    if(seen.has(key))continue; seen.add(key);
+    let found=null;
+    const pick=[];
+    const dfs=(start)=>{
+      if(found)return;
+      if(pick.length>=2){
+        const sm=pick.reduce((a,x)=>a+x.v,0);
+        if(Math.abs(sm-total)<=tol){found=pick.slice();return}
+        if(sm>total+tol)return;
+      }
+      if(pick.length===9)return;
+      for(let k=start;k<band.length&&!found;k++){pick.push(band[k]);dfs(k+1);pick.pop()}
+    };
+    dfs(0);
+    const sm=(found||band).reduce((a,x)=>a+x.v,0);
+    const exact=found?1:0;
+    const size=(found||band).length;
+    const spread=Math.max.apply(null,band.map(x=>x.cy))-Math.min.apply(null,band.map(x=>x.cy));
+    const near=Math.abs(sm-total)<=Math.max(2,total*0.12)?1:0;
+    if(!exact&&!near)continue;
+    const sc=exact*1000+size*20-spread*0.01;
+    if(!best||sc>best.sc)best={sc,cells:(found||band).slice(),exact:!!found};
+  }
+  if(!best)return null;
+  const cells=best.cells.slice().sort((a,b)=>a.left-b.left);
+  const vals=[];
+  for(const c of cells){
+    const pad=Math.round(c.h*0.25);
+    const x=Math.max(0,c.left-pad),y=Math.max(0,c.top-pad);
+    const w=Math.min(canvas.width-x,c.w+pad*2),h=Math.min(canvas.height-y,c.h+pad*2);
+    let v=await ocrCell(worker,canvas,x,y,w,h,3);
+    if(v==null)v=c.v;
+    vals.push({v,raw:c.text,x,y,w,h});
+  }
+  const ordered=vals.slice().reverse().map(o=>o.v);
+  let sum=ordered.reduce((a,b)=>a+(b||0),0);
+  if(Math.abs(sum-total)>tol){
+    for(let i=0;i<ordered.length;i++){
+      const residual=total-(sum-(ordered[i]||0));
+      if(residual<=0)continue;
+      const cell=vals[vals.length-1-i];
+      for(const sc2 of [4.5,2.4]){
+        const alt=await ocrCell(worker,canvas,cell.x,cell.y,cell.w,cell.h,sc2);
+        if(alt!=null&&Math.abs(alt-residual)<=tol){ordered[i]=alt;sum=ordered.reduce((a,b)=>a+(b||0),0);break}
+      }
+      if(Math.abs(sum-total)<=tol)break;
+    }
+  }
+  return {vals:ordered,sum,total,exact:Math.abs(sum-total)<=tol,count:ordered.length};
+}
+function planNums(text){
+  const out=[],re=/(?<![A-Za-z0-9])[0-9][0-9.,]{3,}/g;let m;
+  while((m=re.exec(String(text||'')))){const v=pnum(m[0]);if(v!==null&&v>=100&&v<=300000)out.push(v)}
+  return out;
+}
+function planHolds(text,total){
+  if(total==null)return {holds:{},sum:0,exact:false};
+  let all=planNums(text);
+  const rep=[];all.forEach(v=>{rep.push(v);if(v>=100000&&v<=4000000)rep.push(Math.round(v/1000)/1)});
+  all=rep;
+  if(all.length<5)return {holds:{},sum:0,exact:false};
+  const tol=Math.max(1.5,Math.abs(total)*0.0005);
+  for(let i=0;i+5<=all.length;i++){
+    const w=all.slice(i,i+5);
+    for(const cand of [w,w.slice().reverse()]){
+      const s=cand.reduce((a,b)=>a+b,0);
+      if(Math.abs(s-total)<=tol){const h={};cand.forEach((v,k)=>h[k+1]=v);return {holds:h,sum:s,exact:true,how:'window'}}
+    }
+  }
+  const avg=Math.abs(total)/5;
+  const pool=[...new Set(all)].filter(v=>v>=avg*0.35&&v<=avg*1.9).slice(0,30);
+  if(pool.length<5)return {holds:{},sum:0,exact:false};
+  let found=null;
+  const pick=[];
+  const comb=(start)=>{
+    if(found)return;
+    if(pick.length===5){const s=pick.reduce((a,b)=>a+b,0);if(Math.abs(s-total)<=tol)found=pick.slice();return}
+    for(let i=start;i<pool.length&&!found;i++){pick.push(pool[i]);comb(i+1);pick.pop()}
+  };
+  comb(0);
+  if(found){const h={};found.forEach((v,k)=>h[k+1]=v);return {holds:h,sum:found.reduce((a,b)=>a+b,0),exact:true,how:'subset'}}
+  let near=null;
+  for(let a=0;a<pool.length&&!near;a++)for(let b=a+1;b<pool.length&&!near;b++)
+    for(let c=b+1;c<pool.length&&!near;c++)for(let d=c+1;d<pool.length&&!near;d++){
+      const sm=pool[a]+pool[b]+pool[c]+pool[d],miss=total-sm;
+      if(miss>=avg*0.35&&miss<=avg*1.9)near={vals:[pool[a],pool[b],pool[c],pool[d]].sort((x,y)=>x-y),sum:sm,missing:Math.round(miss*1000)/1000};
+    }
+  return {holds:{},sum:0,exact:false,near};
+}
+function binarize(src){
+  try{const c=document.createElement('canvas');c.width=src.width;c.height=src.height;
+    const x=c.getContext('2d');x.drawImage(src,0,0);
+    const d=x.getImageData(0,0,c.width,c.height),p2=d.data;
+    for(let i=0;i<p2.length;i+=4){const g=p2[i]*0.299+p2[i+1]*0.587+p2[i+2]*0.114;const v=g>150?255:0;p2[i]=p2[i+1]=p2[i+2]=v}
+    x.putImageData(d,0,0);return c}catch(e){return null}
+}
 function parsePlan(text){
-  let t=String(text||'').replace(/([0-9][.,])[ \u00a0]+(?=[0-9])/g,'$1');
+  let t=String(text||'').replace(/([0-9][.,])[ \u00a0]+(?=[0-9])/g,'$1').replace(/([0-9])-([0-9]{3})(?![0-9])/g,'$1.$2');
   let total=null;
-  const pats=[/Total\s+Cargo\s+Onboard[^0-9]{0,25}([0-9][0-9.,]*)/i,/Total\s+Cargo\s+Loaded[^0-9]{0,25}([0-9][0-9.,]*)/i,/B\/L\s*Quantity\s*:?\s*([0-9][0-9.,]*)/i];
-  for(const p2 of pats){const m=t.match(p2);if(m){total=pnum(m[1]);if(total!==null)break}}
+  const pats=[/Total\s+Cargo\s+Onboard[^0-9]{0,25}([0-9][0-9.,]*)/i,/Total\s+Cargo\s+Loaded[^0-9]{0,25}([0-9][0-9.,]*)/i,/B\/L\s*Quantity\s*:?\s*([0-9][0-9.,]*)/i,
+    /Quantity\s*[:;]?\s*([0-9][0-9.,]{3,})/i,/([0-9][0-9.,]{4,})\s*(?:MT|Mtons|MTons)/i];
+  for(const p2 of pats){const m=t.match(p2);if(m){total=pnum(m[1]);if(total!==null&&total>=100)break;total=null}}
   const holds={};let m2;const re=/Hold\s*([1-9])\s*Total[^0-9]{0,40}([0-9][0-9.,]*)/gi;
   while((m2=re.exec(t))){const n=+m2[1],v=pnum(m2[2]);if(v&&v>100&&!holds[n])holds[n]=v}
   if(Object.keys(holds).length<2){
@@ -228,6 +409,8 @@ function parsePlan(text){
       if(got.length>=cnt){got.slice(0,cnt).forEach((v,idx)=>{holds[idx+1]=v});break}
     }
   }
+  let comps={};
+  [['BONUS',/BONUS[^0-9]{0,20}([0-9][0-9.,]*)/i],['HMS',/HMS\s*1\s*\/\s*2[^0-9]{0,30}([0-9][0-9.,]*)/i],['SHREDDED',/SHREDDED[^0-9]{0,20}([0-9][0-9.,]*)/i]].forEach(([k,re])=>{const m=t.match(re);if(m){const v=pnum(m[1]);if(v&&v>10)comps[k]=v}});
   let vessel=null;
   const vseg=t.match(/Vessel\s*[:.]?\s*([\s\S]{0,70}?)(?=\bLoad\s*Port|\bCargo\b|\bDischarge|\bTotal\b|\bDate\b|$)/i);
   if(vseg){
@@ -239,8 +422,12 @@ function parsePlan(text){
   }
   const mv=t.match(/Vessel\s*[:.]?\s*(?:MV\s+)?([A-Z][A-Za-z0-9'\-]*(?:\s+[A-Z][A-Za-z0-9'\-]*){0,3})/i);
   if(!vessel&&mv)vessel=mv[1].replace(/\s+/g,' ').trim();
-  if(vessel)vessel=vessel.replace(/^[A-Za-z]{1,2}\s+(?=[A-Za-z]{3,})/,'').split(/\s+/).filter(w=>!/^(date|port|load|discharge|cargo|reference|vessel|loa|mt|tonnes|tons|hold|total|ref)$/i.test(w)).join(' ').trim();
-  return {total,vessel,holds};
+  if(!vessel){const m3=t.match(/\bM[I1]?V\b\s*[:;=.]?\s*([A-Z][A-Z0-9'\-]{2,18}(?:\s+[A-Z][A-Z0-9'\-]{2,18})?)/);if(m3)vessel=m3[1].trim()}
+  if(!vessel){const m4=t.match(/Ship\s*Names?\s*[|:\s]\s*([A-Z][A-Z0-9'\- ]{2,22})/i);if(m4)vessel=m4[1].split(/\s*\|/)[0].trim()}
+  if(!vessel){const m5=t.match(/VESSEL\s*[;:=\.]?\s*(?:MV\s+)?([A-Z][A-Z0-9'\-]{2,18}(?:\s+[A-Z][A-Z0-9'\-]{2,18})?)/i);if(m5)vessel=m5[1].trim()}
+  if(vessel)vessel=vessel.replace(/^[A-Za-z]{1,2}\s+(?=[A-Za-z]{3,})/,'').split(/\s+/).filter(w=>!/^(date|port|load|discharge|cargo|reference|vessel|loa|mt|tonnes|tons|hold|total|ref|quantity|bl|b\/l)$/i.test(w)).join(' ').trim();
+  if(!holds||!Object.keys(holds).length){const ph=planHolds(t,total);if(Object.keys(ph.holds).length)holds=ph.holds}
+  return {total,vessel,holds,comps};
 }
 function rotCanvas(src,deg){const c=document.createElement('canvas');const swap=(deg%180)!==0;
   c.width=swap?src.height:src.width;c.height=swap?src.width:src.height;
@@ -248,59 +435,82 @@ function rotCanvas(src,deg){const c=document.createElement('canvas');const swap=
   x.translate(c.width/2,c.height/2);x.rotate(deg*Math.PI/180);x.drawImage(src,-src.width/2,-src.height/2);return c}
 function ocrScore(t){t=String(t||'');return (t.match(/hold/gi)||[]).length*4+(t.match(/total/gi)||[]).length*4+(t.match(/[0-9][0-9.,]{3,}/g)||[]).length+(t.match(/cargo|onboard|tonnes|vessel/gi)||[]).length*2}
 async function readPlanFile(file){
-  const msg=t=>{const e=document.getElementById('planmsg');if(e){e.textContent=t;e.className='m ok'}};
-  const err=t=>{const e=document.getElementById('planmsg');if(e){e.textContent=t;e.className='m bad'}};
-  msg('بقرا البلان…');
+  const setMsg=(t,cls)=>{S.planMsg=t;S.planCls=cls||'ok';const e=document.getElementById('planmsg');if(e){e.textContent=t;e.className='m '+(cls||'ok')}};
+  setMsg('بقرا البلان…','ok');
   try{
-    let canvas=null, text='';
+    const pages=[];
     if(/pdf$/i.test(file.name)||file.type==='application/pdf'){
-      if(typeof pdfjsLib==='undefined'){err('قارئ الـ PDF مش موجود (pdf.min.js).');return}
+      if(typeof pdfjsLib==='undefined'){setMsg('قارئ الـ PDF مش موجود (pdf.min.js) — ارفع الملف جنب الصفحة.','bad');return}
       pdfjsLib.GlobalWorkerOptions.workerSrc='pdf.worker.min.js';
-      const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
-      const page=await pdf.getPage(1);
-      const vp=page.getViewport({scale:Math.max(1.6,Math.min(3,1900/page.getViewport({scale:1}).width))});
-      canvas=document.createElement('canvas');canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
-      await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
-      const tc=await page.getTextContent();text=(tc.items||[]).map(i=>i.str).join(' ');
-    } else {
-      canvas=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
+      const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+      for(let pn=1;pn<=doc.numPages;pn++){
+        const page=await doc.getPage(pn);
+        const base=page.getViewport({scale:1});
+        const vp=page.getViewport({scale:Math.max(2,Math.min(4.5,3200/base.width))});
+        const canvas=document.createElement('canvas');
+        canvas.width=Math.round(vp.width);canvas.height=Math.round(vp.height);
+        await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+        let text='';
+        try{const tc=await page.getTextContent();text=(tc.items||[]).map(x=>x.str).join(' ')}catch(e){}
+        pages.push({n:pn,canvas,text});
+      }
+    }else{
+      const canvas=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
         im.onload=()=>{const c=document.createElement('canvas');const sc=Math.min(2,Math.max(1,1800/im.naturalWidth));
           c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
           c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};
         im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('الصورة مفتحتش'))};im.src=u});
+      pages.push({n:1,canvas,text:''});
     }
-    let res=parsePlan(text);
-    let angle=0;
-    if(res.total===null&&!Object.keys(res.holds).length){
-      if(typeof Tesseract==='undefined'){err('محرك القراءة (tesseract) مش موجود جنب الصفحة.');return}
-      const w=await Tesseract.createWorker('eng',1,{workerPath:'worker.min.js',corePath:'tesseract-core-simd.wasm.js',langPath:'.',gzip:false});
-      let best=null;
-      for(let i=0;i<4;i++){
-        const cv=i?rotCanvas(canvas,i*90):canvas;
-        const r=await w.recognize(cv,{},{text:true,blocks:true});
-        const sc=ocrScore(r.data.text);
-        if(!best||sc>best.sc)best={sc,data:r.data,angle:i*90};
-        if(i===0&&sc>=40)break;
+    let worker=null;
+    const scoreText=t=>{
+      const r=parsePlan(t);const hn=Object.keys(r.holds||{}).length;const nums=planNums(t).length;
+      let ex=0;
+      if(hn===5&&r.total!=null){const sm=Object.values(r.holds).reduce((a,b)=>a+b,0);ex=Math.abs(sm-r.total)<=1.5?1:0}
+      return ex*1000+hn*10+nums;
+    };
+    try{
+      for(const pg of pages){
+        if(String(pg.text||'').replace(/\s/g,'').length>=40)continue;
+        if(typeof Tesseract==='undefined'){setMsg('محرك القراءة (tesseract) مش موجود جنب الصفحة — لازم tesseract.min.js و worker.min.js و tesseract-core-simd.wasm.js و eng.traineddata.','bad');return}
+        if(!worker)worker=await Tesseract.createWorker('eng',1,{workerPath:'worker.min.js',corePath:'tesseract-core-simd.wasm.js',langPath:'.',gzip:false});
+        const run=async(cv,psm)=>{try{const r=await worker.recognize(cv,{tessedit_pageseg_mode:String(psm)},{text:true,blocks:true});return r.data.text||''}catch(e){return ''}};
+        let best={sc:-1,text:'',angle:0};
+        const variants=[{cv:pg.canvas,ang:0}];
+        const bin=binarize(pg.canvas);if(bin)variants.push({cv:bin,ang:0});
+        for(const vr of variants){
+          for(const psm of [6,3]){
+            const tx=await run(vr.cv,psm);const sc=scoreText(tx);
+            if(sc>best.sc)best={sc,text:tx,angle:vr.ang};
+            if(best.sc>=1000)break;
+          }
+          if(best.sc>=1000)break;
+        }
+        if(best.sc<10){
+          for(let k=1;k<4;k++){const cv=rotCanvas(pg.canvas,k*90);const tx=await run(cv,6);const sc=scoreText(tx);
+            if(sc>best.sc)best={sc,text:tx,angle:k*90};if(best.sc>=1000)break;}
+        }
+        pg.text=best.text;pg.angle=best.angle;
+        try{
+          const t0=parsePlan(pg.text);
+          if(t0.total!=null){
+            const strip=await readHoldStrip(pg.canvas,t0.total,worker);
+            if(strip&&strip.exact&&strip.count){pg.strip=strip}
+            else if(strip)pg.stripDiag=strip;
+          }
+        }catch(e){}
       }
-      await w.terminate();
-      angle=best.angle;res=parsePlan(best.data.text||'');
-    }
-    const hn=Object.keys(res.holds).map(Number).sort((a,b)=>a-b);
-    if(res.vessel)S.vessel=res.vessel;
-    if(res.total!==null)S.vq=String(res.total);
-    if(hn.length){S.holds=[1,2,3,4,5].map(n=>res.holds[n]!=null?res.holds[n]:0)}
-    persist();init();
-    const sum=hn.reduce((a,n)=>a+res.holds[n],0);
-    let warn='';
-    S.planCls='ok';
-    if(res.total!==null&&hn.length&&Math.abs(sum-res.total)>1)
-      warn=' · تحذير: مجموع العنابر '+fmt(sum)+' مش مطابق لكمية المركب '+fmt(res.total)+' (فرق '+fmt(Math.abs(sum-res.total))+') — راجع الأرقام قبل ما تعتمدها';
-    msg('اتقرا: مركب '+(res.vessel||'—')+' · كمية المركب '+(res.total!==null?fmt(res.total):'مش مقروءة')+
-      (hn.length?' · العنابر '+hn.map(n=>n+':'+fmt(res.holds[n])).join(' · ')+' (المجموع '+fmt(sum)+')':' · العنابر مش مقروءة')+
-      (angle?' · بعد لف '+angle+'°':'')+warn);
-    if(warn){const e=document.getElementById('planmsg');if(e)e.className='m warn';S.planCls='warn'}
-    S.planMsg=(document.getElementById('planmsg')||{}).textContent||'';persist();
-  }catch(e){err('القراءة وقفت: '+(e&&e.message?e.message:e))}
+    }finally{if(worker){try{await worker.terminate()}catch(e){}}}
+    const results=pages.map(pg=>{const r=parsePlan(pg.text);
+      let holds=r.holds||{},how='text';
+      if(pg.strip&&pg.strip.exact&&pg.strip.count){
+        holds={};pg.strip.vals.forEach((v,i)=>{holds[i+1]=v});how='strip';
+      }else if(pg.stripDiag){how='strip-warn';}
+      return {page:pg.n,vessel:r.vessel,total:r.total,holds,comps:r.comps||{},angle:pg.angle||0,how,
+        stripSum:pg.strip?pg.strip.sum:(pg.stripDiag?pg.stripDiag.sum:null)}});
+    S.planName=file.name;S.planPages=results;S.planPick=0;
+    applyPlanPick();
+  }catch(e){setMsg('القراءة وقفت: '+(e&&e.message?e.message:e),'bad')}
 }
 /* ---------- قراءة شيت المباشر والمساح ---------- */
 const normAr=x=>String(x==null?'':x).replace(/[\u0640\u064B-\u0652\u0670]/g,'').replace(/\s+/g,' ').trim();
@@ -410,7 +620,7 @@ function field(label,obj,key,opt={}){const i=h('input',{type:opt.type||'text',va
   return h('label',{class:'f'+(opt.wide?' wide':'')},h('span',null,label),i)}
 function fieldArea(label,obj,key){return h('label',{class:'f'},h('span',null,label),h('input',{value:obj[key]==null?'':String(obj[key]).replace(/\n/g,' '),oninput:e=>{obj[key]=e.target.value;persist();refreshPv()}}))}
 function holdsSum(c){return (c.holds||[]).reduce((a,i)=>a+num(S.holds[i-1]),0)}
-function holdPick(c){return h('div',{class:'holds'},h('span',null,'العنابر:'),[1,2,3,4,5].map(i=>h('label',{class:'chk'},h('input',{type:'checkbox',...( (c.holds||[]).includes(i)?{checked:''}:{} ),onchange:e=>{c.holds=c.holds||[];if(e.target.checked){if(!c.holds.includes(i))c.holds.push(i)}else c.holds=c.holds.filter(x=>x!==i);c.holds.sort();persist();render()}}),String(i))))}
+function holdPick(c){return h('div',{class:'holds'},h('span',null,'العنابر:'),(S.holds||[]).map((_,k)=>k+1).map(i=>h('label',{class:'chk'},h('input',{type:'checkbox',...( (c.holds||[]).includes(i)?{checked:''}:{} ),onchange:e=>{c.holds=c.holds||[];if(e.target.checked){if(!c.holds.includes(i))c.holds.push(i)}else c.holds=c.holds.filter(x=>x!==i);c.holds.sort();persist();render()}}),String(i))))}
 function dl(name,res,ext){const t=res.t;const mime=ext==='xlsx'?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const b=zipStore(t.order.map(n=>({name:n,data:t.files[n]})));return {blob:new Blob([b],{type:mime}),name}}
 const fname=(kind,c,ext)=>`${S.vessel} - ${kind} - ${c.name.trim()}.${ext}`.replace(/[\\/:*?"<>|]/g,'-');
@@ -649,7 +859,7 @@ function init(){
     h('div',{id:'sheetmsg',class:'m '+(S.sheetCls||'')},S.sheetMsg||'')));
   top.append(h('div',{class:'dir'},h('b',null,'الكارجو بلان (PDF أو صورة) — بيملا كمية المركب وكميات العنابر'),
     h('input',{type:'file',accept:'.pdf,.jpg,.jpeg,.png',onchange:e=>{const f=e.target.files&&e.target.files[0];if(f)readPlanFile(f)}}),
-    h('div',{id:'planmsg',class:'m '+(S.planCls||'')},S.planMsg||'')));
+    h('div',{id:'planmsg',class:'m '+(S.planCls||''),style:'white-space:pre-line'},S.planMsg||''),planPickNode()));
   top.append(g,(num(S.dtTotal)>0&&num(S.dtTrips)>0)
     ? h('div',{class:'m ok'},'متوسط النقلة = '+fmt(num(S.dtTotal))+' ÷ '+fmt(num(S.dtTrips))+' = '+fmt(num(S.dt))+' طن')
     : h('div',{class:'m'},'متوسط النقلة: محتاج إجمالي المباشر وعدد النقلات — من الشيت أو بإيدك'),
