@@ -458,27 +458,63 @@ function memoDoc(k,c){
     '<div class="cl"><p>نرفع الامر لسيادتكم لاتخاذ اللازم</p><p style="margin-top:14px">وتفضلوا بقبول فائق الإحترام</p></div>'+
     '<div class="sig"><span>التوقيع : ...............................</span><span>اعداد : ...............................</span></div></div>';
 }
+function showErr(msg){
+  let box=document.getElementById('errbox');
+  if(!box){box=document.createElement('div');box.id='errbox';
+    box.style.cssText='position:fixed;inset:auto 10px 10px 10px;z-index:9999;background:#fff3f2;border:1px solid #c0392b;color:#7b1f16;border-radius:10px;padding:12px 14px;font:14px/1.6 Arial,Tahoma,sans-serif;direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.18);max-height:40vh;overflow:auto';
+    box.addEventListener('click',()=>box.remove());document.body.appendChild(box)}
+  box.textContent=msg+' — اضغط على الرسالة دي عشان تقفلها، وابعت نصها لو المشكلة فضلت.';
+  return box;
+}
+function printWindow(html,title){
+  const w=window.open('','_blank');
+  if(!w){showErr('المتصفح منع فتح نافذة الطباعة. افتح الصفحة في Chrome أو Safari وجرب تاني');return false}
+  w.document.open();
+  w.document.write('<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>'+(title||'مذكرة')+'</title>'+
+    '<style>body{background:#eef1f4;margin:0;padding:16px}.dwrap{background:#fff;max-width:780px;margin:0 auto;padding:18px 22px;box-shadow:0 2px 10px rgba(0,0,0,.15)}'+
+    '.bar2{max-width:780px;margin:0 auto 12px;display:flex;gap:10px;justify-content:flex-end}button{padding:10px 18px;font-size:15px;border:0;border-radius:8px;background:#0b6b6b;color:#fff;cursor:pointer}'+
+    '@media print{body{background:#fff;padding:0}.bar2{display:none}.dwrap{box-shadow:none;padding:0;max-width:none}@page{size:A4;margin:14mm}}'+
+    '</style></head><body><div class="bar2"><button onclick="window.print()">طباعة / حفظ PDF</button></div>'+html+'</body></html>');
+  w.document.close();
+  return true;
+}
 function memoPrint(k,c){
-  const a=$('#printarea'); if(!a)return;
-  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';a.style.display=''};
-  window.addEventListener('afterprint',done,{once:true});
-  a.innerHTML=memoDoc(k,c); a.style.display='block';
-  document.body.classList.add('printing');
-  setTimeout(()=>window.print(),150);
-  setTimeout(done,600000);
+  try{
+    const a=$('#printarea'); if(!a){showErr('مكان الطباعة مش موجود في الصفحة');return}
+    let html; try{html=memoDoc(k,c)}catch(e){showErr('بناء المذكرة وقف: '+(e&&e.message?e.message:e));return}
+    const done=()=>{document.body.classList.remove('printing');a.innerHTML='';a.style.display=''};
+    window.addEventListener('afterprint',done,{once:true});
+    a.innerHTML=html; a.style.display='block';
+    document.body.classList.add('printing');
+    setTimeout(()=>{
+      if(typeof window.print!=='function'){done();printWindow(html,(S.vessel||'')+' - '+(c.name||'مذكرة'));return}
+      try{window.print()}catch(e){done();printWindow(html,(S.vessel||'')+' - '+(c.name||'مذكرة'))}
+    },150);
+    setTimeout(done,600000);
+  }catch(e){showErr('الطباعة وقفت: '+(e&&e.message?e.message:e))}
 }
 function memoPdf(k,c){
-  const a=$('#printarea'); if(!a)return;
-  if(typeof html2canvas==='undefined'){alert('ملف html2canvas.min.js مش مرفوع جنب الصفحة، فتنزيل الـ PDF مش هيشتغل.');return}
-  a.innerHTML=memoDoc(k,c); a.style.display='block';
-  const node=a.firstChild;
-  html2canvas(node,{scale:2,backgroundColor:'#ffffff',logging:false}).then(cv=>{
-    const du=cv.toDataURL('image/jpeg',0.95), bin=atob(du.split(',')[1]);
-    const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-    const blob=buildPdf([{bytes:bytes,w:cv.width,h:cv.height}]);
-    save(blob,(S.vessel?S.vessel+' - ':'')+(c.name||'مذكرة')+'.pdf');
-    a.innerHTML=''; a.style.display='';
-  }).catch(e=>{alert('الـ PDF وقف: '+(e&&e.message?e.message:e));a.innerHTML='';a.style.display=''});
+  try{
+    const a=$('#printarea'); if(!a){showErr('مكان الطباعة مش موجود في الصفحة');return}
+    let html; try{html=memoDoc(k,c)}catch(e){showErr('بناء المذكرة وقف: '+(e&&e.message?e.message:e));return}
+    if(typeof html2canvas==='undefined'){
+      printWindow(html,(S.vessel||'')+' - '+(c.name||'مذكرة'));
+      showErr('ملف html2canvas.min.js مش موجود جنب الصفحة، ففتحت المذكرة في نافذة تتطبع منها أو تتحفظ PDF');return}
+    a.innerHTML=html; a.style.display='block';
+    const node=a.firstChild;
+    html2canvas(node,{scale:2,backgroundColor:'#ffffff',logging:false}).then(cv=>{
+      if(!cv||!cv.width){throw new Error('الصفحة مطلعش منها صورة')}
+      const du=cv.toDataURL('image/jpeg',0.95), bin=atob(du.split(',')[1]);
+      const bytes=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+      const blob=buildPdf([{bytes:bytes,w:cv.width,h:cv.height}]);
+      save(blob,(S.vessel?S.vessel+' - ':'')+(c.name||'مذكرة')+'.pdf');
+      a.innerHTML=''; a.style.display='';
+    }).catch(e=>{
+      a.innerHTML=''; a.style.display='';
+      const ok=printWindow(html,(S.vessel||'')+' - '+(c.name||'مذكرة'));
+      showErr('ملف الـ PDF مطلعش ('+((e&&e.message)?e.message:e)+')'+(ok?' — فتحتلك المذكرة في نافذة، اطبعها أو احفظها PDF من هناك':''));
+    });
+  }catch(e){showErr('الـ PDF وقف: '+(e&&e.message?e.message:e))}
 }
 function buildPdf(images){
   const enc=t=>new TextEncoder().encode(t), objs=[], pageIds=images.map((_,i)=>3+i*3);
