@@ -176,6 +176,7 @@
   .extrow:last-child{border-bottom:0}
   .extrow .k{color:var(--ink2); flex:0 0 auto}
   .extrow .v{font-weight:700; text-align:left; unicode-bidi:plaintext; word-break:break-word}
+  .kcard.sel{border-color:var(--accent); box-shadow:0 0 0 2px rgba(18,58,92,.15)}
   .kcard{border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:10px; background:#fff}
   .kcard .kh{display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px}
   .kcard .kh b{font-size:14.5px}
@@ -212,7 +213,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١١ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١٤ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -282,6 +283,8 @@
 
 <!-- ============ BUILD ============ -->
 <section class="panel" id="build">
+  <input type="hidden" id="contractor" value="">
+  <input type="hidden" id="holds" value="">
 
   <div class="card">
     <h2><span class="n">١</span>نوع العملية</h2>
@@ -347,30 +350,8 @@
     </div>
   </div>
 
-  <div class="card">
-    <h2><span class="n">٣</span>المقاول</h2>
-    <div class="grid2">
-      <div>
-        <label class="fld" for="contractor">اسم المقاول</label>
-        <input type="text" id="contractor" placeholder="مثال: أشرف العبد">
-      </div>
-      <div>
-        <label class="fld" for="holds">العنابر اللي عليه</label>
-        <input type="text" id="holds" placeholder="1.2" dir="ltr" style="text-align:right">
-      </div>
-    </div>
-    <p class="hint" style="margin-top:8px">
-      العنابر المكتوبة هنا هي اللي بتحدد كمية البداية. اقفل الخانات فوق عشان الأداة تجمعها لك.
-    </p>
-    <div class="sum" style="background:#f2f8fc">
-      <span>كمية البداية (من العنابر المكتوبة)</span>
-      <b id="startqty" class="big">—</b>
-    </div>
-    <div id="startcheck"></div>
-  </div>
-
   <div class="card" id="cardUnit" style="display:none">
-    <h2><span class="n">٤</span>الكمية</h2>
+    <h2><span class="n">٣</span>الكمية</h2>
     <p class="hint" id="unitHint"></p>
     <div class="grid3">
       <div><label class="fld" id="unitCountLbl">العدد</label><input type="number" id="unitCount" step="1" placeholder="—"></div>
@@ -468,7 +449,7 @@
 
   <!-- winch extras -->
   <div class="card" id="cardWinch" style="display:none">
-    <h2><span class="n">٤</span>بيانات السعر</h2>
+    <h2><span class="n">٥</span>بيانات السعر</h2>
     <p class="hint">
       دي خانات مذكرة اعتماد السعر. الأداة بتعرضها زي ما هي و<b>مش بتحسب مبلغ</b>،
       لأنه مفيش قاعدة مثبتة بتربط الطن بالفلوس.
@@ -492,7 +473,7 @@
   </div>
 
   <div class="card" id="cardMemo">
-    <h2><span class="n">٥</span>المعاينة</h2>
+    <h2><span class="n">٦</span>المعاينة</h2>
     <div id="memowrap">
       <div class="note">اكتب اسم المقاول وكمية المركب، والمعاينة هتظهر هنا.</div>
     </div>
@@ -703,6 +684,19 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   function val(id){ var e=$(id); return e ? e.value.trim() : ""; }
 
   /* ---------- holds ---------- */
+  function renderMemoHolds(){
+    var box = $("memoHolds");
+    if (!box) return;
+    box.innerHTML = state.holds.map(function(hh){
+      var q = num(hh.qty);
+      return '<button type="button" class="chip' + (hh.on ? " on" : "") + '" data-mh="' + esc(hh.no) + '">عنبر ' +
+        esc(hh.no) + (q !== null ? ' · ' + fmt(q) + ' طن' : '') + '</button>';
+    }).join("");
+    var on = state.holds.filter(function(hh){ return hh.on; }).map(function(hh){ return String(hh.no); });
+    var hf = $("holds");
+    if (hf) hf.value = on.join(".");
+  }
+
   function renderHolds(){
     var tb = $("holdrows");
     tb.innerHTML = "";
@@ -943,9 +937,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
   /* ---------- update ---------- */
   function update(){
+    renderMemoHolds();
     // op note
     var notes = {
-      transport: "مذكرة عجل (شكل مذكرات أشرف وعادل والسيد): كمية البداية من العنابر، وبعدها خصم المساح والكتل والمقاول الفرعي.",
+      transport: "مذكرة عجل (شكل مذكرات أشرف وعادل والسيد): كمية عنابر المقاول، وبعدها خصم المساح والكتل والمباشر والمقاول الفرعي.",
       direct: "مذكرة مباشر (ماستر — من تاب العجل): نصيبه = نقلاته ÷ إجمالي النقلات × إجمالي المباشر. مفيش سعر ثابت للنقلة.",
       survey: "مذكرة مساح (ماستر — من تاب العجل): عدد الجرارات × 30 طن افتراضي، وتقدر تعدّله.",
       winch: "مذكرة ونشين (شكل مذكرة منصور علي): كمية المقاول = كمية المركب كلها، وبعدها جدول السعر.",
@@ -1001,13 +996,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     // start qty
     var st = startQty();
-    $("startqty").textContent = fmt(st);
+    if ($("startqty")) $("startqty").textContent = fmt(st);
 
-    var sc = $("startcheck");
+    var sc = $("startcheck") || document.createElement("div");
     if (state.op === "winch"){
       sc.innerHTML = '<div class="note">الونشين بياخدوا كمية المركب كلها، فمفيش عنابر تتقفل هنا.</div>';
     } else if (state.op === "direct" || state.op === "survey" || state.op === "grab"){
-      sc.innerHTML = '<div class="note">كمية البداية جاية من كارت «الكمية» تحت، مش من العنابر.</div>';
+      sc.innerHTML = '<div class="note">الكمية جاية من كارت «الكمية» تحت.</div>';
     } else if (st === null){
       sc.innerHTML = '<div class="note warn">اقفل العنابر اللي على المقاول ده فوق.</div>';
     } else {
@@ -1015,13 +1010,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
 
     // net
-    $("netqty").textContent = fmt(c.net);
-    var nc = $("netcheck");
+    if ($("netqty")) $("netqty").textContent = fmt(c.net);
+    var nc = $("netcheck") || document.createElement("div");
     if (state.op !== "transport"){ nc.innerHTML = ""; }
     else if (c.start === null){
       nc.innerHTML = '<div class="note warn">مفيش كمية بداية لسه.</div>';
     } else if (!c.dedAny){
-      nc.innerHTML = '<div class="note warn">مفيش خصم متسجل، فالصافي = كمية البداية. لو فيه خصم اكتبه فوق.</div>';
+      nc.innerHTML = '<div class="note warn">مفيش خصم متسجل، فالصافي = كمية عنابر المقاول. لو فيه خصم اكتبه فوق.</div>';
     } else {
       var missing = [];
       if (c.msT === null) missing.push("المساح");
@@ -1033,10 +1028,17 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
 
     // memo
-    if (val("contractor") || num(val("vtotal")) !== null || selectedSum() !== null){
+    if (typeof UP !== "undefined" && UP && !UP.rendering && UP.sel != null && UP.contractors[UP.sel]){
+      var snap = snapshotForm();
+      UP.rendering = true;
+      var html = memoFor(UP.contractors[UP.sel]);
+      restoreForm(snap);
+      UP.rendering = false;
+      $("memowrap").innerHTML = html;
+    } else if (val("contractor") || num(val("vtotal")) !== null || selectedSum() !== null){
       $("memowrap").innerHTML = memoHTML();
     } else {
-      $("memowrap").innerHTML = '<div class="note">اكتب اسم المقاول وكمية المركب، والمعاينة هتظهر هنا.</div>';
+      $("memowrap").innerHTML = '<div class="note">دوس على كارت المقاول عشان تشوف مذكرته هنا.</div>';
     }
   }
 
@@ -1060,7 +1062,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (!ok) allOk = false;
       var rows = [
         ["العنابر", k.holds.join(" + ")],
-        ["كمية البداية", fmt(start) + " طن"],
+        ["كمية عنابر المقاول", fmt(start) + " طن"],
         ["جرارات المساح", msT === null ? "—" : k.msC + " × " + k.msR + " = " + fmt(msT) + " طن"],
         ["كتل", k.kt === null ? "—" : fmt(k.kt) + " طن"],
         ["المقاول الفرعي", subT === null ? "—" : k.sub + ": " + k.subL + " × " + k.subR + " = " + fmt(subT) + " طن"]
@@ -1140,6 +1142,14 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       $(b.dataset.panel).classList.add("active");
       window.scrollTo({top:0, behavior:"smooth"});
     });
+  });
+
+  var mhBox = $("memoHolds");
+  if (mhBox) mhBox.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-mh]");
+    if (!b) return;
+    state.holds.forEach(function(hh){ if (String(hh.no) === b.dataset.mh) hh.on = !hh.on; });
+    renderHolds(); update();
   });
 
   $("opseg").querySelectorAll("button").forEach(function(b){
@@ -1824,7 +1834,7 @@ function renderContractors(){
   }
   box.innerHTML = rows.map(function(x){
     var k = x.k, i = x.i;
-    var h = '<div class="kcard" data-i="' + i + '"><div class="kh"><b>' +
+    var h = '<div class="kcard' + (UP.sel === i ? " sel" : "") + '" data-i="' + i + '"><div class="kh"><b>' +
       esc(k.name || "مقاول جديد") + '</b><span class="pill">' + OPNAME[k.op] +
       (MASTERS[k.op] ? '</span><span class="pill warn">ماستر</span>' : '</span>') + '</div>' +
       '<div class="kvrow"><span class="pill' + ((k.role === "فرعي") ? " warn" : "") + '">' +
@@ -1957,6 +1967,15 @@ function bindContractors(){
     else if (el.dataset.k) k[el.dataset.k] = el.value;
   });
   $("klist").addEventListener("click", function(ev){
+    var card = ev.target.closest(".kcard");
+    if (card && !ev.target.closest("input,select,button")){
+      UP.sel = +card.dataset.i;
+      renderContractors();
+      update();
+      var mw = $("memowrap");
+      if (mw) mw.scrollIntoView({ block: "start", behavior: "smooth" });
+      return;
+    }
     var b = ev.target.closest("[data-del]");
     if (!b) return;
     UP.contractors.splice(+b.dataset.del, 1);
