@@ -212,7 +212,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ٥ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ٦ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -507,6 +507,10 @@
       أساس التوزيع (المركب كله ولا لكل عنبر) لسه مستني تأكيدك.</div>
     </div>
     <div id="klist"></div>
+    <div class="tools" id="quickK">
+      <button data-quick="عادل الخليجى">+ عادل الخليجى</button>
+      <button data-quick="السيد الجميل">+ السيد الجميل</button>
+    </div>
     <div class="tools">
       <button id="addK">+ زود مقاول</button>
       <button id="demoK">حمّل مقاولين BERGE YOTEI (تجريبي)</button>
@@ -737,6 +741,23 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     return null;
   }
 
+  function directDeduction(nos){
+    if (typeof UP === "undefined" || !UP || !UP.contractors) return null;
+    var poolT = (UP.poolTons != null && UP.poolTons !== "") ? +UP.poolTons : null;
+    if (!poolT || !nos.length) return null;
+    var total = 0, mine = 0;
+    UP.contractors.forEach(function(k){
+      if (k.op !== "direct" || !k.trips) return;
+      Object.keys(k.trips).forEach(function(n){
+        var v = +k.trips[n] || 0;
+        total += v;
+        if (nos.indexOf(String(n)) >= 0) mine += v;
+      });
+    });
+    if (!total || !mine) return null;
+    return +(mine / total * poolT).toFixed(3);
+  }
+
   /* ---------- deduction math ---------- */
   function calc(){
     var msC = num(val("msCount")), msR = num(val("msRate"));
@@ -748,12 +769,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     var subT = (subL !== null && subR !== null) ? subL * subR : null;
 
     var start = startQty();
+    var dirT = (state.op === "transport") ? directDeduction(selectedLabels()) : null;
     var ded = 0, dedAny = false;
-    [msT, ktT, subT].forEach(function(v){ if (v !== null){ ded += v; dedAny = true; } });
+    [msT, ktT, subT, dirT].forEach(function(v){ if (v !== null){ ded += v; dedAny = true; } });
 
     var net = (start !== null && dedAny) ? start - ded : (start !== null ? start : null);
 
-    return { start:start, msT:msT, ktT:ktT, subT:subT, ded:ded, dedAny:dedAny, net:net,
+    return { start:start, msT:msT, ktT:ktT, subT:subT, dirT:dirT, ded:ded, dedAny:dedAny, net:net,
              msC:msC, msR:msR, subL:subL, subR:subR };
   }
 
@@ -787,6 +809,13 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (c.msT !== null) parts.push(fmt(c.msT));
       if (c.ktT !== null) parts.push(fmt(c.ktT));
       if (c.subT !== null) parts.push(fmt(c.subT));
+      if (c.dirT !== null) parts.push(fmt(c.dirT));
+      if (c.start !== null && d.holds && d.holds !== "—"){
+        lines.push('<p class="ln"><span>كمية عنابر المقاول (' + esc(d.holds) + ') = </span>' + L(fmt(c.start)) + '<span> طن</span></p>');
+      }
+      if (c.dirT !== null){
+        lines.push('<p class="ln"><span>كمية المباشر على عنابر المقاول = </span>' + L(fmt(c.dirT)) + '<span> طن</span></p>');
+      }
       var expr = (c.start !== null ? fmt(c.start) : "—");
       if (parts.length) expr += " − " + parts.join(" − ");
       expr += " = " + fmt(c.net);
@@ -970,6 +999,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       if (c.msT === null) missing.push("المساح");
       if (c.ktT === null) missing.push("الكتل");
       if (c.subT === null) missing.push("المقاول الفرعي");
+      if (c.dirT === null) missing.push("المباشر");
       nc.innerHTML = '<div class="note ok">الصافي محسوب من الخصومات المكتوبة بس.</div>' +
         (missing.length ? '<div class="note warn">مش داخل الحساب: '+missing.join(" · ")+' (الخانة فاضية).</div>' : "");
     }
@@ -1814,10 +1844,11 @@ function renderContractors(){
     if (k.op === "transport"){
       h += kInput(k, "msC", "جرارات المساح", "—");
       h += kInput(k, "msR", "طن لكل جرار", "—");
-      h += kInput(k, "kt", "كتل (طن)", "—");
+      h += kInput(k, "ktTrips", "عدد نقلات الكتل", "—");
+      h += kInput(k, "kt", "إجمالي الكتل (طن)", "—");
       h += kInput(k, "subName", "المقاول الفرعي", "—", true);
       h += kInput(k, "subL", "عدد نقلاته", "—");
-      h += kInput(k, "subR", "طن لكل نقلة", "—");
+      h += kInput(k, "subR", "وزن النقلة (طن)", "—");
     }
     if (k.op === "direct"){ h += kInput(k, "ur", "طن لكل نقلة", "—", true); }
     if (k.op === "survey"){
@@ -2048,6 +2079,13 @@ $("klist").addEventListener("click", function(ev){
   var k = UP.contractors[+b.dataset.vessel];
   if (!k) return;
   k.vessel = val("vessel") || "";
+  renderContractors();
+});
+$("quickK").addEventListener("click", function(ev){
+  var b = ev.target.closest("[data-quick]");
+  if (!b) return;
+  UP.contractors.push({ name: b.dataset.quick, op:"transport", holds:"", vessel: val("vessel") || "", role:"أساسي" });
+  KTAB = "transport";
   renderContractors();
 });
 $("addK").addEventListener("click", function(){
