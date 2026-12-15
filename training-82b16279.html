@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f2d44">
+<title>KEMET — نظام تدريب موظفي التشغيل</title>
+<style>
+:root{
+  --navy:#0f2d44; --ink:#12303f; --mut:#5d7385; --line:#d8e0e7;
+  --bg:#eef1f4; --card:#fff; --soft:#f4f7f9; --teal:#1b7f79; --teal-s:#e7f4f3;
+  --amber:#b4761a; --amber-s:#fdf3e2; --red:#b23b3b; --red-s:#fbeaea; --grn:#1f7a45;
+  --r:14px; --shadow:0 1px 2px rgba(16,45,68,.06),0 6px 18px rgba(16,45,68,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+  font-family:Tahoma,"Segoe UI","Noto Naskh Arabic",Arial,sans-serif;font-size:15px;line-height:1.75}
+body{padding-bottom:26px}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,select{font-family:inherit;font-size:inherit}
+.hide{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px}
+.wrap.wide{max-width:980px}
+.top{background:var(--navy);color:#fff;padding:13px 0 15px;position:sticky;top:0;z-index:20;
+  box-shadow:0 2px 10px rgba(15,45,68,.18)}
+.top .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.top .co{font-size:17px;font-weight:800}
+.top .co small{display:block;font-size:11.5px;font-weight:600;color:#c3d4e0;margin-top:1px}
+.top .who{font-size:11.5px;color:#d7e3ec;text-align:left;max-width:45%}
+.top .who b{display:block;color:#fff;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.iconbtn{background:rgba(255,255,255,.13);border:0;color:#fff;border-radius:10px;padding:7px 10px;font-size:12.5px;font-weight:700}
+.iconbtn:active{background:rgba(255,255,255,.24)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:15px}
+.card + .card{margin-top:12px}
+.sec-title{font-size:13px;font-weight:800;color:var(--mut);margin:20px 2px 8px}
+.hero{background:linear-gradient(160deg,#123a55,#0f2d44 70%);color:#fff;border-radius:18px;padding:17px;margin-top:12px;
+  box-shadow:0 8px 24px rgba(15,45,68,.18)}
+.hero h1{margin:0 0 3px;font-size:18px;font-weight:800}
+.hero p{margin:0;color:#c8d8e4;font-size:12.5px}
+.ringwrap{display:flex;align-items:center;gap:13px;margin-top:13px}
+.ring{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:conic-gradient(#4fd1c5 calc(var(--p)*1%), rgba(255,255,255,.16) 0);position:relative}
+.ring::after{content:"";position:absolute;inset:7px;border-radius:50%;background:#123a55}
+.ring b{position:relative;z-index:1;font-size:16px;font-weight:800;color:#fff;text-align:center}
+.ring b span{font-size:9.5px;font-weight:600;color:#b9cfdd;display:block;margin-top:-2px}
+.hero .stats{display:grid;grid-template-columns:1fr 1fr;gap:7px;flex:1}
+.hero .stat{background:rgba(255,255,255,.09);border-radius:11px;padding:6px 9px}
+.hero .stat i{display:block;font-style:normal;font-size:10.5px;color:#bcd0de}
+.hero .stat b{font-size:14.5px;font-weight:800}
+.week{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  margin-bottom:10px;overflow:hidden}
+.week.locked{opacity:.62}
+.week > summary{list-style:none;cursor:pointer;padding:12px 13px;display:flex;gap:11px;align-items:center}
+.week > summary::-webkit-details-marker{display:none}
+.wbadge{width:37px;height:37px;border-radius:11px;background:var(--teal-s);color:var(--teal);
+  display:grid;place-items:center;font-weight:800;font-size:13.5px;flex:0 0 auto;border:1px solid #cfe9e7}
+.week.done .wbadge{background:#e8f6ee;color:var(--grn);border-color:#c9e8d6}
+.week.locked .wbadge{background:#eef1f4;color:#93a5b3;border-color:var(--line)}
+.wt{flex:1;min-width:0}
+.wt b{display:block;font-size:14px;font-weight:800;line-height:1.4}
+.wt i{font-style:normal;font-size:11.5px;color:var(--mut)}
+.wprog{height:5px;background:#e7edf1;border-radius:99px;margin-top:5px;overflow:hidden}
+.wprog > i{display:block;height:100%;background:var(--teal);border-radius:99px;transition:width .3s}
+.week.done .wprog > i{background:var(--grn)}
+.warrow{color:#9fb0bd;font-size:11px;transition:transform .2s}
+.week[open] .warrow{transform:rotate(180deg)}
+.lessonlist{padding:0 9px 9px}
+.lrow{display:flex;align-items:center;gap:9px;padding:9px;border-radius:11px;background:var(--soft);
+  border:1px solid #e6ecf1;margin-bottom:6px;cursor:pointer}
+.lrow:active{background:#eaf0f4}
+.lrow.lk{opacity:.55}
+.lnum{width:25px;height:25px;border-radius:8px;background:#fff;border:1px solid var(--line);color:var(--mut);
+  display:grid;place-items:center;font-size:11.5px;font-weight:800;flex:0 0 auto}
+.lrow.ok .lnum{background:#e8f6ee;color:var(--grn);border-color:#c9e8d6}
+.lrow.no .lnum{background:var(--red-s);color:var(--red);border-color:#f0cccc}
+.lrow .lt{flex:1;min-width:0}
+.lrow .lt b{display:block;font-size:13px;font-weight:700;line-height:1.45}
+.lrow .lt i{font-style:normal;font-size:11px;color:var(--mut)}
+.pill{font-size:10px;font-weight:800;padding:3px 7px;border-radius:99px;white-space:nowrap;border:1px solid transparent}
+.pill.ok{background:#e8f6ee;color:var(--grn);border-color:#c9e8d6}
+.pill.no{background:var(--red-s);color:var(--red);border-color:#f0cccc}
+.pill.new{background:#eef2f5;color:var(--mut);border-color:var(--line)}
+.pill.lk{background:#eef2f5;color:#93a5b3;border-color:var(--line)}
+
+.lhead{background:var(--navy);color:#fff;padding:14px 0 16px}
+.lhead .k{font-size:11px;color:#a9c2d3;font-weight:700}
+.lhead h2{margin:3px 0 0;font-size:18px;line-height:1.5;font-weight:800}
+.lesson{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);
+  padding:15px 15px 4px;margin-top:12px}
+.lesson h3{font-size:15px;margin:15px 0 6px;color:var(--navy);font-weight:800;padding-inline-start:9px;
+  border-inline-start:3px solid var(--teal);line-height:1.5}
+.lesson h3:first-child{margin-top:0}
+.lesson p{margin:0 0 10px;font-size:14.2px}
+.lesson ul{margin:0 0 11px;padding:0;list-style:none}
+.lesson ul li{position:relative;padding-inline-start:17px;margin-bottom:6px;font-size:14.2px}
+.lesson ul li::before{content:"";position:absolute;inset-inline-start:3px;top:10px;width:6px;height:6px;
+  border-radius:50%;background:var(--teal)}
+.lesson b{font-weight:800;color:#0d2a3d}
+.lesson .num{font-variant-numeric:tabular-nums;font-weight:800;color:var(--navy);background:#eef4f8;
+  border-radius:6px;padding:0 5px;border:1px solid #dbe7ee;white-space:nowrap}
+.box{border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;border:1px solid;line-height:1.7}
+.box b{display:block;font-size:12px;margin-bottom:2px}
+.box.tip{background:var(--teal-s);border-color:#cfe9e7;color:#145a56}
+.box.tip b{color:var(--teal)}
+.box.warn{background:var(--amber-s);border-color:#f2dfbb;color:#7a5410}
+.box.warn b{color:var(--amber)}
+.box.stop{background:var(--red-s);border-color:#f0cccc;color:#8c2f2f}
+.box.stop b{color:var(--red)}
+.box.ex{background:#f2f5f9;border-color:#dde5ec;color:#2b4a5e}
+.box.ex b{color:var(--navy)}
+.box.gl{background:#f5f3fb;border-color:#ddd8f0;color:#40356b}
+.box.gl b{color:#5b4ba8}
+table.tb{width:100%;border-collapse:collapse;margin:0 0 13px;font-size:12.5px;background:#fff}
+table.tb th,table.tb td{border:1px solid var(--line);padding:6px 7px;text-align:right;vertical-align:top}
+table.tb th{background:#eef3f7;font-weight:800;color:var(--navy);font-size:12px}
+table.tb td.n{font-variant-numeric:tabular-nums}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-size:15px;font-weight:800;
+  background:var(--navy);color:#fff;text-align:center}
+.btn:active{transform:scale(.99);background:#0c2437}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn.teal{background:var(--teal)}
+.btn.red{background:var(--red)}
+.btn.sm{padding:9px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.45}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.btnrow.one{grid-template-columns:1fr}
+.footspace{height:14px}
+.qbar{position:sticky;top:0;z-index:15;background:var(--navy);color:#fff;padding:10px 0}
+.qbar .in{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#c6d7e3;font-weight:700}
+.qbar .in b{color:#fff;font-size:13px}
+.qprog{height:4px;background:rgba(255,255,255,.18);margin-top:8px;border-radius:99px;overflow:hidden}
+.qprog > i{display:block;height:100%;background:#4fd1c5;border-radius:99px;transition:width .25s}
+.qcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:15px;margin-top:12px}
+.qtext{font-size:15.5px;font-weight:800;line-height:1.65;margin:0 0 13px;color:#0d2a3d}
+.opt{display:flex;gap:9px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;
+  padding:11px;margin-bottom:8px;background:#fff;font-size:14.2px;line-height:1.6;cursor:pointer}
+.opt:active{background:#f4f8fa}
+.opt .mark{width:21px;height:21px;border-radius:50%;border:2px solid #c3d0da;flex:0 0 auto;display:grid;
+  place-items:center;font-size:11px;font-weight:800;color:#8b9dab;margin-top:2px}
+.opt.sel{border-color:var(--navy);background:#f1f6f9}
+.opt.sel .mark{background:var(--navy);border-color:var(--navy);color:#fff}
+.opt.right{border-color:#8ecfae;background:#eefaf2}
+.opt.right .mark{background:var(--grn);border-color:var(--grn);color:#fff}
+.opt.wrong{border-color:#e3a9a9;background:#fdf0f0}
+.opt.wrong .mark{background:var(--red);border-color:var(--red);color:#fff}
+.opt .why{display:block;font-size:12.5px;color:var(--mut);margin-top:3px;line-height:1.6}
+.res{text-align:center;padding:20px 15px;border-radius:18px;color:#fff;margin-top:12px}
+.res.pass{background:linear-gradient(160deg,#1b8a55,#146b41)}
+.res.fail{background:linear-gradient(160deg,#b2453f,#8f2f2b)}
+.res .big{font-size:42px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.res .lbl{font-size:12.5px;opacity:.9}
+.res h2{margin:9px 0 2px;font-size:18px}
+.res p{margin:0;font-size:12.5px;opacity:.92}
+.mgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:12px}
+@media(min-width:700px){.mgrid{grid-template-columns:repeat(4,1fr)}}
+.mstat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:11px;box-shadow:var(--shadow)}
+.mstat i{font-style:normal;font-size:11px;color:var(--mut);display:block}
+.mstat b{font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.mstat b small{font-size:11.5px;font-weight:700;color:var(--mut)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow);margin-top:12px}
+table.mt{width:100%;border-collapse:collapse;font-size:13px;min-width:660px}
+table.mt th{background:#eef3f7;color:var(--navy);font-weight:800;font-size:12px;padding:8px 10px;
+  text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.mt td{padding:9px 10px;border-bottom:1px solid #eef2f5;vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tr.click{cursor:pointer}
+table.mt tr.click:active{background:var(--soft)}
+.nm b{display:block;font-weight:800;font-size:13.5px}
+.nm i{font-style:normal;font-size:10.5px;color:var(--mut)}
+.bar{height:6px;background:#e7edf1;border-radius:99px;overflow:hidden;min-width:66px}
+.bar > i{display:block;height:100%;background:var(--teal);border-radius:99px}
+.tag{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:99px;white-space:nowrap}
+.tag.g{background:#e8f6ee;color:var(--grn)}
+.tag.a{background:var(--amber-s);color:var(--amber)}
+.tag.r{background:var(--red-s);color:var(--red)}
+.tag.n{background:#eef2f5;color:var(--mut)}
+.empty{text-align:center;padding:32px 18px;color:var(--mut);font-size:13.5px}
+.empty .ic{font-size:32px;opacity:.3;margin-bottom:5px}
+.gate{max-width:430px;margin:0 auto;padding:28px 14px}
+.gate .logo{text-align:center;margin-bottom:20px}
+.gate .logo .mk{width:60px;height:60px;border-radius:17px;background:var(--navy);color:#fff;display:grid;
+  place-items:center;font-weight:800;font-size:19px;margin:0 auto 11px;letter-spacing:1px}
+.gate h1{font-size:19px;margin:0 0 3px;font-weight:800}
+.gate p{color:var(--mut);font-size:13px;margin:0}
+.field{margin-bottom:11px}
+.field label{display:block;font-size:12.5px;font-weight:700;color:var(--mut);margin-bottom:5px}
+.field input,.field select{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 12px;
+  background:#fff;color:var(--ink);outline:0}
+.field input:focus,.field select:focus{border-color:var(--navy)}
+textarea.code{width:100%;min-height:110px;border:1.5px solid var(--line);border-radius:11px;padding:10px;
+  font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.5;direction:ltr;text-align:left;background:#fbfcfd}
+.toast{position:fixed;inset-inline:0;bottom:18px;margin:auto;width:max-content;max-width:88%;background:#0d2a3d;
+  color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;font-weight:700;z-index:99;
+  box-shadow:0 8px 22px rgba(0,0,0,.25);opacity:0;transform:translateY(8px);transition:.22s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.wchip{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.wchip span{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:99px;background:#eef2f5;color:var(--mut)}
+.wchip span.g{background:#e8f6ee;color:var(--grn)}
+.wchip span.r{background:var(--red-s);color:var(--red)}
+.wchip span.a{background:var(--amber-s);color:var(--amber)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script src="kt-config.js"></script>
+<script>
+/* ===================== المحتوى ===================== */
+var COURSE = {
+  org: "KEMET",
+  title: "تدريب موظفي التشغيل الجدد",
+  subtitle: "برنامج 8 أسابيع — دروس وكويزات",
+  pass: 70,
+  weeks: [
+  { n:1, t:"الميناء والبضائع", d:"فين بتشتغل وإيه اللي بيمشي في إيدك",
+    lessons:[
+    { id:"l11", t:"الباخرة والرصيف: مين بيمسك إيه", m:7, b:`
+      <h3>الرصيف مش ساحة</h3>
+      <p>الرصيف هو المكان اللي الباخرة واقفة جنبه. عليه بيشتغل أوناش المركب وأوناش الميناء، ومنه بتمشي القلابات. البضاعة مش بتتحرك لوحدها: كل حاجة ليها مسار معروف من الباخرة للمخزن أو العكس.</p>
+      <h3>مين بيمسك إيه</h3>
+      <ul>
+        <li><b>الوكيل / الشركة الشاحنة</b>: صاحبة البضاعة والباخرة. اللي بتتكتب في خانة «الشركة» في التقرير.</li>
+        <li><b>إدارة الرصيف</b>: بتحدد الباخرة على أي رصيف وامتى تبدأ الشغل.</li>
+        <li><b>التراكي (المشرف)</b>: هو اللي بيقيس ويعد ويسجل. أي رقم بيطلع من الرصيف بيعدي عليه.</li>
+        <li><b>الموظف (إنت)</b>: بتاخد الأرقام من التراكي والمقاولين، بتراجعها، وبتسجلها في التقرير.</li>
+      </ul>
+      <h3>اسم الباخرة بيتكتب مرة واحدة</h3>
+      <p>الباخرة الواحدة ممكن يكون عليها أكتر من بضاعة (حديد تسليح وكويلز مثلاً)، وممكن يكون عليها أكتر من شركة، كل واحدة بكميتها. في التقرير: سطر لكل بضاعة، واسم الباخرة والرصيف بيتكتبوا مرة ويتدمجوا على قد سطور الباخرة.</p>
+      <div class="box tip"><b>قاعدة عملية</b>لو الباخرة عليها بضاعتين، الكميات بتتكتب سطر سطر. مجموع السطور هو كمية الباخرة، ومحدش بيجمعها في دماغه.</div>
+      <div class="box ex"><b>مثال من شغلنا</b>باخرة خردة على رصيف التراكي، شركة حديد المصريين، بضاعة «خردة خشنة». سطر واحد: باخرة، شركة، بضاعة، كمية بالطن، وعدد المعدات الشغالة عليها.</div>
+      <h3>حاجة مهمة</h3>
+      <p>الباخرة بتتقفل وبتسيب. فلما تسجل رقم، سجله على الباخرة الصح وعلى الرصيف الصح. الرقم اللي بيتكتب على باخرة غلط بيضيع وبيتعب الناس بعده.</p>`,
+      q:[
+      {q:"مين المسؤول إن الأرقام اللي بتتكتب على الرصيف تكون مضبوطة؟",o:["الموظف اللي بيكتب التقرير لوحده","التراكي (المشرف) وهو اللي بيقيس ويعد","المقاول صاحب القلاب","سواق الجرار"],a:1,why:"التراكي هو اللي بيقيس ويعد ويسجل، والموظف بيراجع ويكتب."},
+      {q:"الباخرة عليها بضاعتين لشركتين مختلفتين. التقرير بيتكتب إزاي؟",o:["سطر واحد وكمية واحدة تجمع الاتنين","سطر لكل بضاعة، والباخرة والرصيف يتدمجوا عليهم","باخرتين منفصلتين","سطر لكل شركة وخلاص"],a:1,why:"سطر لكل بضاعة، واسم الباخرة والرصيف مرة واحدة متدمجين."},
+      {q:"خانة «الشركة» في التقرير معناها إيه؟",o:["شركة المقاولات اللي بتشتغل","الشركة صاحبة البضاعة / الشاحنة","شركة التأمين","إدارة الميناء"],a:1,why:"الشركة صاحبة البضاعة أو الشاحنة، مش المقاول."},
+      {q:"لو كتبت كمية على باخرة غلط، إيه اللي بيحصل؟",o:["مافيش مشكلة، بتتصلح في أي وقت","الرقم بيضيع من الباخرة الصح وبيتعب الشغل اللي بعده","البرنامج بيصلحها لوحده","بتروح للمخزن"],a:1,why:"الغلط في اسم الباخرة معناه رقم ضايع على باخرة ورقم زيادة على التانية."}
+      ]},
+    { id:"l12", t:"أنواع البضائع اللي بتعدي علينا", m:8, b:`
+      <h3>البضاعة بتحدد طريقة الشغل</h3>
+      <p>مش كل بضاعة بتتشال بنفس الطريقة، ومش كل بضاعة بتتقاس بنفس الميزان. أول حاجة بتسألها على الباخرة: البضاعة إيه؟</p>
+      <ul>
+        <li><b>خردة</b>: بتتشال بالجرب (جرافة / كلاب) أو المغناطيس، وبتتوزن على الميزان غالباً. الخردة الخشنة مش زي الناعمة في التعامل.</li>
+        <li><b>حديد تسليح ولفائف (كويلز)</b>: بتتشال بأوناش المركب والبري، ولفائف الحديد بتتحرك بحرص لأنها بتتدحرج.</li>
+        <li><b>بضاعة سايب (بلك / صب)</b>: بتتشال بالجرب أو الهاندلر وبتتخزن في الساحة.</li>
+        <li><b>بضاعة معبأة (شكاير / جامبو)</b>: بتتشال بالجامبو أو على طبليات، وعدد الشكاير أو الجامبوهات جزء من البيان.</li>
+        <li><b>مواد سايلة أو حبوب</b>: بتتفرغ بالشفاط أو الخرطوم أو السيور، والقياس فيها غير التعديد.</li>
+      </ul>
+      <h3>البضاعة الواحدة ممكن تتشحن وتتفرغ</h3>
+      <p>في نفس اليوم ممكن يكون عندك باخرة بتتفرغ (وارد) وباخرة بتتشحن (صادر). التقرير بيجمع الاتنين في آخر اليوم في سطرين: إجمالي التفريغ وإجمالي الشحن. متخلطهمش.</p>
+      <div class="box warn"><b>خد بالك</b>البضاعة المعلبة اللي عددها بيتعد (جامبو أو شكاير) غير البضاعة السايب اللي بتتوزن. متكتبش عدد في خانة الوزن ولا العكس.</div>
+      <div class="box ex"><b>مثال</b>مركب معبا جامبو: بتتكتب عدد الجرارات، وعدد الجامبوهات، والوزن. يومي 5 ج بعدد 250 جامبو بوزن 250 طن — ده بيان كامل، مش وزن بس.</div>
+      <h3>اسم البضاعة زي ما هو</h3>
+      <p>اكتب اسم البضاعة بنفس المصطلح اللي على المستند: «خردة خشنة» مش «خرده» ولا «scrap». الأسماء الموحدة هي اللي تخلي الأرقام تتجمع صح آخر الشهر.</p>`,
+      q:[
+      {q:"إيه أول حاجة بتحدد طريقة شغل الباخرة؟",o:["اسم المقاول","نوع البضاعة","عدد العمال","لون القلاب"],a:1,why:"نوع البضاعة بيحدد المعدة وطريقة القياس."},
+      {q:"بضاعة معبأة جامبو: إيه اللي بيتكتب في البيان؟",o:["الوزن بس","عدد الجرارات وعدد الجامبو والوزن","عدد العمال بس","اسم السواق"],a:1,why:"المركب المعبا بيتكتب فيه عدد الجرارات والجامبو والوزن."},
+      {q:"باخرة بتتفرغ وباخرة بتتشحن في نفس اليوم. في آخر اليوم بيعملوا إيه؟",o:["بيتجمعوا في سطر واحد","سطر إجمالي تفريغ وسطر إجمالي شحن منفصلين","بيتكتبوا في ملاحظات","بيتأجلوا لبكرة"],a:1,why:"سطرين منفصلين: إجمالي التفريغ وإجمالي الشحن."},
+      {q:"ليه بنكتب اسم البضاعة بنفس المصطلح الرسمي؟",o:["عشان الشكل","عشان الأرقام تتجمع صح آخر الشهر","عشان المدير بيحب كده","مش مهم"],a:1,why:"الأسماء الموحدة هي اللي تخلي التجميع صحيح."}
+      ]},
+    { id:"l13", t:"العنابر والمخازن والساحات والاتجاه", m:8, b:`
+      <h3>العنبر</h3>
+      <p>العنبر هو المكان اللي البضاعة بتتفرغ فيه جوه أو على الرصيف. العنبر هو وحدة الحساب: لكل عنبر عدد نقلات يومي، وعدد إجمالي من بداية الباخرة، ومقسوم على المقاولين اللي شغالين فيه.</p>
+      <div class="box ex"><b>مثال من كلامه</b>عنبر 1 يومي 10 قلاب مقسمين على مقاولين: أشرف العبد 4 قلاب، والسيد الجميل 6 قلاب. ولو إجمالي العنبر 20 قلاب، بيتقسم بنفس الطريقة. مجموع نصيب المقاولين لازم يساوي رقم العنبر.</div>
+      <h3>المخزن والساحة</h3>
+      <p>البضاعة اللي بتتخزن بتروح للمخزن أو الساحة، والتقرير فيه خانة للمخزن/الساحة. لازم تعرف بضاعتك رايحة فين قبل ما تسجل النقلة، لأن «تخزين» مش زي «مباشر».</p>
+      <h3>الاتجاه: وارد وصادر</h3>
+      <ul>
+        <li><b>وارد</b>: البضاعة جاية من البحر للبر — تفريغ.</li>
+        <li><b>صادر</b>: البضاعة طالعة من البر للباخرة — شحن.</li>
+      </ul>
+      <p>الاتجاه بيتسجل على كل نقلة. نقلة واحدة بس في اتجاه واحد. لو الشغل بيتبدل في نص الوردية، بيتفتح سطر جديد بالاتجاه الجديد.</p>
+      <div class="box stop"><b>غلط شائع</b>تسجيل نقلات الصادر في نفس خانة الوارد. النتيجة إن التقرير بيطلع رقم تفريغ زيادة ورقم شحن ناقص، والباخرة بتتحاسب غلط.</div>
+      <h3>المساحة</h3>
+      <p>«مساحة» نوع شغل تالت غير التخزين والمباشر: البضاعة بتتفرش في مساحة مفتوحة. بيتمشي بنفس تقسيم المقاولين، بس بيتحسب بالحرار مش بالقلاب.</p>`,
+      q:[
+      {q:"عنبر 1 إجمالي 20 قلاب، والمقاولين عليه 4 و6. إيه الغلط؟",o:["مفيش غلط","مجموع نصيب المقاولين لازم يساوي 20، والناقص 10","لازم مقاول واحد بس","العنبر بيتقسم على 3"],a:1,why:"أجزاء المقاولين لازم تضيف للرقم الكلي للعنبر."},
+      {q:"«صادر» معناها إيه؟",o:["بضاعة داخلة للبر","بضاعة طالعة من البر للباخرة (شحن)","بضاعة رايحة المخزن","بضاعة مرتجعة"],a:1,why:"صادر = شحن من البر للباخرة، وارد = تفريغ."},
+      {q:"«مساحة» بتتحسب بإيه؟",o:["بالقلاب","بالحرار","بالجامبو","بالطن بس"],a:1,why:"المساحة بالحرار مش بالقلاب."},
+      {q:"نقلة واحدة ممكن تكون صادر ووارد مع بعض؟",o:["أيوه لو البضاعة كبيرة","لأ، النقلة في اتجاه واحد بس","أيوه في الوردية الليلية","حسب المقاول"],a:1,why:"كل نقلة اتجاه واحد، ولو الاتجاه اتبدل يتفتح سطر جديد."}
+      ]}
+    ]},
+
+  { n:2, t:"المعدات", d:"كل معدة بتعمل إيه ومين صاحبها",
+    lessons:[
+    { id:"l21", t:"أوناش المركب والبري والهاندلر والشفاط", m:9, b:`
+      <h3>المعدة اللي على الباخرة مش بتاعتنا</h3>
+      <p>أوناش المركب (ship cranes) جزء من الباخرة نفسها. بترفع البضاعة من العنبر لسطح الرصيف. عددها بيتكتب في التقرير في خانة «مركب» — التقرير بيعد الأوناش الشغالة على الباخرة، مش أوناش الميناء بس.</p>
+      <h3>الونش البري</h3>
+      <p>ونش بري (shore crane) واقف على الرصيف. شغله إنه يكمل اللي المركب بدأه: من جنب الباخرة للقلاب أو العكس. كل ونش ليه رقم، ورقمه هو اللي بيتكتب (مثال: بري C-12).</p>
+      <h3>الهاندلر</h3>
+      <p>الهاندلر (reach stacker / handler) بيتعامل مع البضاعة السايب والكونتينرات والحاويات الثقيلة. بيرفع وينزل ويحرك. مش بيطلع على الباخرة.</p>
+      <h3>الشفاط</h3>
+      <p>الشفاط بيتشغل في المواد السايلة والحبوب والبضاعة اللي بتتسحب بالهوا. عدد الشفاطات جزء من أعمدة التقرير، زي الأوناش بالظبط.</p>
+      <table class="tb"><tr><th>المعدة</th><th>شغلها</th><th>فين</th></tr>
+      <tr><td>ونش مركب</td><td>رفع من العنبر للسطح</td><td>على الباخرة</td></tr>
+      <tr><td>ونش بري</td><td>تكملة الرفع للقلاب/الساحة</td><td>على الرصيف</td></tr>
+      <tr><td>هاندلر</td><td>سايب / كونتينر / تحريك</td><td>الرصيف والساحة</td></tr>
+      <tr><td>شفاط</td><td>مواد سايلة وحبوب</td><td>الرصيف</td></tr></table>
+      <div class="box tip"><b>قاعدة</b>التقرير فيه عمود لكل نوع: مركب، هاندلر، بري، خرطوم، سيور. العدد اللي بيتكتب هو عدد المعدات الشغالة فعلاً، مش عدد المعدات الموجودة.</div>
+      <div class="box warn"><b>خد بالك</b>معدة واقفة على الرصيف ومش شغالة على الباخرة دي متتعدش عليها. العدد = شغال، مش موجود.</div>`,
+      q:[
+      {q:"أوناش المركب بتتكتب في أي عمود في التقرير؟",o:["بري","مركب","هاندلر","سيور"],a:1,why:"عمود «مركب» لأوناش الباخرة نفسها."},
+      {q:"الونش البري شغله إيه؟",o:["بيرفع من جوه العنبر للسطح","بيكمل الرفع من جنب الباخرة للقلاب أو الساحة","بيشيل البضاعة السايلة","بيوزن البضاعة"],a:1,why:"البري على الرصيف بيكمل حركة الرفع."},
+      {q:"الشفاط بيتشغل في إيه؟",o:["الخردة","المواد السايلة والحبوب","الحديد التسليح","الكونتينرات"],a:1,why:"الشفاط للمواد اللي بتتسحب بالهوا."},
+      {q:"ونش واقف على الرصيف ومش شغال على الباخرة دي. بيتعد؟",o:["أيوه، الموجود بيتعد","لأ، العدد = الشغال فعلاً","بيتعد في الملاحظات","بيتعد نص"],a:1,why:"العمود بعدد المعدات الشغالة على الباخرة."}
+      ]},
+    { id:"l22", t:"السيور والخراطيم واللوادر والمولدات", m:8, b:`
+      <h3>السيور</h3>
+      <p>السيور (conveyor) بتنقل البضاعة السايب لمسافة. بتشتغل في الحبوب والمواد اللي بتتصب. عدد السيور بيتكتب في عمود «سيور».</p>
+      <h3>الخرطوم</h3>
+      <p>الخرطوم بيستخدم في التحميل السايل (زيوت / مواد كيماوية). عمود «خرطوم» في التقرير ليه، ومش كل باخرة بيكون عليها خرطوم.</p>
+      <h3>اللوادر</h3>
+      <p>اللوادر بتلم وتكوّم وتحمّل. هي اللي بتنضف العنبر بعد التفريغ وبتجهز البضاعة للقلاب. اللودر مش بيطلع على الباخرة.</p>
+      <h3>المولدات</h3>
+      <p>المولدات بتشغل الإنارة والمعدات اللي محتاجة كهرباء، خصوصاً في الوردية الليلية. المولد اللي بيقف بيوقف شغل حواليه، فعدده وموقعه بيتسجلوا مع المعدات الموجودة على الباخرة.</p>
+      <div class="box ex"><b>مثال</b>في البيان اليدوي بتاع الموظف: أرقام القلابات للمقاولين، والأوناش، والمولدات، وكل المعدات الموجودة على الباخرة. ده اللي بيتبني عليه التقرير.</div>
+      <h3>المعدة اللي بتقف</h3>
+      <p>معدة خرجت من الشغل (عطل / خلص شغل) لازم تتسجل خروج. السكوت عنها معناه إن العدد في التقرير غلط، والناس بتحسب على أساسه.</p>`,
+      q:[
+      {q:"السيور بتشتغل في إيه؟",o:["رفع الكونتينرات","نقل البضاعة السايب لمسافة","وزن الخردة","إنارة الرصيف"],a:1,why:"السيور نقل مستمر للبضاعة السايب."},
+      {q:"المولدات بتتسجل ليه مع المعدات؟",o:["عشان الشكل","لأن وقوفها بيوقف شغل حوالينها","عشان بتتوزن","مش بتتسجل"],a:1,why:"المولد شغال على إنارة وتشغيل معدات، ووقوفه بيأثر."},
+      {q:"اللودر بيطلع على الباخرة؟",o:["أيوه دايماً","لأ، شغله على الرصيف والعنبر","بس في الليل","بس مع الخردة"],a:1,why:"اللوادر بتلم وتكوّم على الرصيف."},
+      {q:"معدة خرجت من الشغل في نص الوردية. تعمل إيه؟",o:["تسيبها لحد بكرة","تسجل خروجها بالوقت","تنقصها من أول الوردية","تكتبها في الملاحظات بس"],a:1,why:"الخروج بيتسجل، وده اللي بيخلي العدد صح."}
+      ]},
+    { id:"l23", t:"القلابات والجرارات والجامبو ومين بيملك المعدة", m:9, b:`
+      <h3>القلاب</h3>
+      <p>القلاب هو وحدة النقل الأساسية على الرصيف. العدد بيتكتب بالقلاب، وكل قلاب ليه رقم. أرقام القلابات هي اللي بتخليك تعرف مين شغال فعلاً على العنبر.</p>
+      <h3>الجرار (ج)</h3>
+      <p>الجرار بيجر مقطورة أو حاجة تقيلة. في شغلنا، الجرار غالباً بيشتغل مع الجامبو: بيتكتب عدد الجرارات، وعدد الجامبو، والوزن.</p>
+      <div class="box ex"><b>مثال من كلامه</b>«يومي 5 ج بعدد 250 جامبو بوزن 250 طن» — خمس جرارات، 250 جامبو، 250 طن. تلات أرقام مختلفة في نفس السطر، وكل واحد ليه معنى.</div>
+      <h3>الجامبو</h3>
+      <p>الجامبو كيس كبير بيتشال بالجرار أو الهاندلر. عدد الجامبو مش وزن، ومتكتبش عدد الجامبو في خانة الوزن.</p>
+      <h3>مين صاحب المعدة</h3>
+      <p>القلاب والجرار في الغالب بتاع مقاول، مش بتاع الشركة. فكل معدة بيتكتب معاها المقاول اللي بتبع له. من غير المقاول، الرقم ملوش صاحب ومش هتعرف تحاسبه.</p>
+      <table class="tb"><tr><th>الوحدة</th><th>بيتكتب إيه</th></tr>
+      <tr><td>قلاب</td><td>عدد + أرقام + المقاول</td></tr>
+      <tr><td>جرار (ج)</td><td>عدد + جامبو يومي/إجمالي + وزن يومي/إجمالي + المقاول</td></tr></table>
+      <div class="box tip"><b>قاعدة عملية</b>أي معدة بتسجلها: النوع، العدد، المقاول. التلاتة مع بعض. ناقص واحد = سطر ناقص.</div>`,
+      q:[
+      {q:"«يومي 5 ج بعدد 250 جامبو بوزن 250 طن» — الـ 250 الأولى إيه؟",o:["وزن بالطن","عدد الجامبو","عدد الجرارات","عدد القلابات"],a:1,why:"250 الأولى عدد جامبو، والتانية وزن بالطن، والـ5 عدد جرارات."},
+      {q:"القلاب بتاع مين عادةً؟",o:["بتاع الشركة","بتاع مقاول","بتاع الميناء","بتاع الباخرة"],a:1,why:"القلابات والجرارات في الغالب لمقاولين، وبتتسجل بالمقاول."},
+      {q:"إيه التلاتة اللي لازم يتسجلوا مع أي معدة؟",o:["النوع والعدد والمقاول","اللون والسواق والوقت","السعر والوزن والعدد","الرقم والملاحظات والتاريخ"],a:0,why:"النوع والعدد والمقاول — من غيرهم السطر ناقص."},
+      {q:"عدد الجامبو بيتكتب في خانة الوزن؟",o:["أيوه لو الوزن مش معروف","لأ، عدد الجامبو غير الوزن","أيوه في الليل بس","حسب المقاول"],a:1,why:"العدد والوزن حاجتين مختلفتين."}
+      ]}
+    ]}
+  ]
+};
+COURSE.weeks.push(
+  { n:3, t:"الورديات", d:"نهاري وليلي وتسليم الوردية",
+    lessons:[
+    { id:"l31", t:"الوردية النهارية والليلية", m:8, b:`
+      <h3>الوردية هي وحدة الشغل</h3>
+      <p>الشغل في الميناء ما بيقفش. بيتمشي على ورديات: وردية نهارية ووردية ليلية، وكل وردية ليها مسؤول وليها أرقامها لوحدها.</p>
+      <ul>
+        <li><b>النهاري</b>: من الصبح لحد المساء. أخره تسليم الوردية الليلية.</li>
+        <li><b>الليلي</b>: بيبدأ في يوم وبيخلص في يوم تاني الصبح.</li>
+      </ul>
+      <div class="box warn"><b>نقطة بتحصل كل يوم</b>الوردية الليلية بتبتدي في يوم وبتخلص في اليوم اللي بعده الصبح، ومع نهايتها بتبتدي الوردية النهارية لليوم الجديد. يعني يوم واحد في الورق ممكن يكون فيه ليلية بدأت إمبارح ونهاري بدأت النهاردة.</div>
+      <h3>ليه ده مهم في الأرقام</h3>
+      <p>لأن كل رقم بيتسجل لازم يتسجل على الوردية الصح. نقلة اتعملت الساعة 3 الصبح بتنتمي للوردية الليلية اللي بدأت قبلها، مش لليوم الجديد. لو غلطت في ده، الوردية النهارية بتطلع عليها نقلات مش بتاعتها.</p>
+      <h3>التاريخ بيفتح يوم جديد</h3>
+      <p>تغيير التاريخ هو اللي بيفتح يوم جديد للباخرة. مش محتاج زرار «يوم جديد»، ومش محتاج تفتح يوم بنفسك. غيّر التاريخ واليوم بيتفتح.</p>
+      <div class="box tip"><b>قاعدة</b>الوردية بتتقفل بأرقامها، واليوم بيتفتح بالتاريخ. الاتنين مش حاجة واحدة.</div>`,
+      q:[
+      {q:"الوردية الليلية بتبتدي وبتخلص إمتى؟",o:["نفس اليوم زي النهاري","في يوم وبتخلص تاني يوم الصبح","بتبتدي الصبح","بتبتدي نص الليل بالظبط"],a:1,why:"الليلية بتعدي نص الليل وبتخلص الصبح، وبيبدأ معاها نهاري اليوم الجديد."},
+      {q:"نقلة اتعملت الساعة 3 الصبح. بتسجل على أنهي وردية؟",o:["النهارية الجديدة","الليلية اللي بدأت قبلها","مش بتسجل","على اليوم اللي فات بالغلط"],a:1,why:"3 الصبح جوه الوردية الليلية اللي بدأت إمبارح."},
+      {q:"إيه اللي بيفتح يوم جديد للباخرة؟",o:["زرار يوم جديد","تغيير التاريخ","بداية الوردية الليلية","التقرير"],a:1,why:"تغيير التاريخ هو اللي بيفتح يوم جديد."},
+      {q:"الوردية واليوم حاجة واحدة؟",o:["أيوه","لأ، الوردية بتتقفل بأرقامها واليوم بيتفتح بالتاريخ","أيوه في الليل بس","حسب الباخرة"],a:1,why:"الليلية بتعدي على يومين، فالوردية واليوم مش نفس الحاجة."}
+      ]},
+    { id:"l32", t:"بداية الوردية: بتقرأ إيه وبتسجل إيه", m:8, b:`
+      <h3>قبل ما تبدأ</h3>
+      <p>أول نص ساعة هي أهم نص ساعة في الوردية. لو بدأت بغباوة، اليوم كله بيمشي على أرقام غلط.</p>
+      <ul>
+        <li>شوف البواخر اللي على الأرصفة وكل واحدة بتعمل إيه (تفريغ / شحن).</li>
+        <li>شوف المعدات الموجودة والشغالة: أوناش، بري، هاندلر، قلابات، جرارات، لوادر.</li>
+        <li>شوف المقاولين الحاضرين وكل واحد جاب كام معدة وكام عامل.</li>
+        <li>اقرأ ملاحظات تسليم الوردية اللي فاتت: توقفات، أعطال، تعليمات.</li>
+        <li>افتح سطر لكل بضاعة على كل باخرة شغالة، بالاتجاه الصح (وارد / صادر).</li>
+      </ul>
+      <h3>«حالة بداية الوردية»</h3>
+      <p>لازم تكون عارف أرقامك وقت بداية الوردية بالظبط: كام قلاب، كام جامبو، كام طن، كام عامل. بعد كده أي تحديث بيتقارن بالحالة دي، والفرق هو اللي بيتحسب. من غير «حالة البداية» مفيش أي طريقة تعرف التحديث زوّد إيه.</p>
+      <div class="box ex"><b>مثال</b>في بداية الوردية: 18 قلاب، 18 عامل، إجمالي 250 طن. بعد ساعتين: 20 قلاب، 22 عامل، إجمالي 268 طن. الفرق هو اللي بيتكتب في التحديث: +2 قلاب، +4 عمال، +18 طن.</div>
+      <h3>الفرق مش الإجمالي</h3>
+      <p>في التحديث بتكتب اللي اتغير، مش الإجمالي. الإجمالي بيتكتب في التقرير آخر الوردية. خلط الاتنين هو أكتر غلطة بتتكرر.</p>`,
+      q:[
+      {q:"ليه بنسجل «حالة بداية الوردية»؟",o:["عشان الشكل","عشان أي تحديث يتقارن بيها ويطلع الفرق صح","عشان المدير","مش مهمة"],a:1,why:"الفرق في كل تحديث بيتحسب من حالة البداية."},
+      {q:"في التحديث الدوري بيتكتب إيه؟",o:["الإجمالي من بداية الباخرة","اللي اتغير من التحديث اللي قبله","كل حاجة من الأول","المتبقي بس"],a:1,why:"التحديث بيقول اللي اتغير، مش الإجمالي."},
+      {q:"إيه اللي مش من مهام بداية الوردية؟",o:["قراءة ملاحظات تسليم الوردية اللي فاتت","حصر المعدات والمقاولين الحاضرين","تسليم التقرير الرسمي للمكتب","فتح سطر لكل بضاعة شغالة"],a:2,why:"التقرير الرسمي بيتعمل آخر الوردية، مش في بدايتها."},
+      {q:"قلابين دخلوا بعد بداية الوردية. في التحديث بيتكتبوا إزاي؟",o:["العدد الكلي 20","+2 قلاب","20 قلاب ناقص 18","في الملاحظات"],a:1,why:"التحديث بيقول الفرق: +2."}
+      ]},
+    { id:"l33", t:"تسليم الوردية: المناوبة والمسؤولية", m:7, b:`
+      <h3>التسليم مكتوب مش شفهي</h3>
+      <p>تسليم الوردية معناه إن اللي جاي يعرف بالظبط: الشغل وصل فين، إيه اللي واقف، وإيه اللي مستني. التسليم الشفهي بيضيع، والمكتوب هو اللي بيتحاسب عليه.</p>
+      <h3>اللي بيتسلم</h3>
+      <ul>
+        <li>كل باخرة شغالة وكمية الوردية والإجمالي والمتبقي.</li>
+        <li>المعدات الموجودة والخارجة، وأي عطل.</li>
+        <li>المقاولين والعمالة اللي على الرصيف.</li>
+        <li>التوقفات: إمتى بدأت، ليه، وامتى رجعت.</li>
+        <li>أي تعليمات من الإدارة لسه ما اتنفذتش.</li>
+      </ul>
+      <div class="box stop"><b>ممنوع</b>تسليم «كله تمام» من غير أرقام. اللي بعدك مش هيقدر يبني على كلام مش متسجل، وأول رقم هيطلع غلط هيبقى باسمك إنت.</div>
+      <h3>الوردية بتتقفل بمراجعة</h3>
+      <p>قبل ما تسلم، راجع: مجموع نقلات المقاولين = رقم العنبر، ومجموع سطور البضائع = رقم الباخرة، والإجمالي = اللي فات + وردية النهاردة. لو فيه فرق، دوّر عليه قبل التسليم مش بعده.</p>`,
+      q:[
+      {q:"تسليم الوردية لازم يكون إزاي؟",o:["شفهي","مكتوب بالأرقام","بإشارة من بعيد","على حسب الوقت"],a:1,why:"التسليم المكتوب بالأرقام هو اللي بيتحاسب عليه."},
+      {q:"قبل التسليم تراجع إيه؟",o:["مجموع المقاولين = رقم العنبر ومجموع السطور = رقم الباخرة","عدد الناس اللي في الكافيتريا","ملابس العمال","أسعار البضاعة"],a:0,why:"مراجعة المجاميع هي اللي بتكشف الفرق."},
+      {q:"معدة عطلانة في نص الوردية. تتسلم إزاي؟",o:["متتسلمش","مكتوبة في التسليم بالوقت والسبب","في دماغ اللي جاي","بتتصلح لوحدها"],a:1,why:"العطل والتوقفات جزء من التسليم."},
+      {q:"«كله تمام» من غير أرقام — كفاية؟",o:["أيوه","لأ، لازم أرقام","أيوه لو الوردية هادية","حسب المدير"],a:1,why:"اللي بعدك بيبني على أرقام، مش على كلام."}
+      ]}
+    ]},
+
+  { n:4, t:"النقلات والقياس", d:"قلاب ولا جرار، تخزين ولا مباشر، صادر ولا وارد، وحصر ولا ميزان ولا درافت",
+    lessons:[
+    { id:"l41", t:"النقلة: الوحدة والعدد", m:8, b:`
+      <h3>النقلة إيه</h3>
+      <p>النقلة هي حركة واحدة للبضاعة من مكان لمكان. في الميناء بتتعد بالنوع: قلاب، جرار، جامبو، أو حرار للمساحة.</p>
+      <table class="tb"><tr><th>الوحدة</th><th>بتتعد إزاي</th><th>بتتحسب بإيه</th></tr>
+      <tr><td>قلاب</td><td>عدد القلابات اللي حمّلت/نزّلت</td><td>قلاب</td></tr>
+      <tr><td>جرار</td><td>عدد الجرارات + عدد الجامبو + الوزن</td><td>جرار / جامبو / طن</td></tr>
+      <tr><td>مساحة</td><td>عدد الحررار</td><td>حرار</td></tr></table>
+      <h3>رقمين لازم يفضلوا منفصلين</h3>
+      <p>في كل سطر نقلات فيه رقمين مختلفين خالص:</p>
+      <ul>
+        <li><b>من بداية الوردية حتى الآن</b>: الرقم التراكمي جوه الوردية الحالية.</li>
+        <li><b>إجمالي من بداية الباخرة</b>: الرقم الكلي من أول يوم شغل على الباخرة.</li>
+      </ul>
+      <div class="box warn"><b>خد بالك</b>الاتنين بيتكتبوا بإيد الموظف. البرنامج مش بيجمعهم ومش بيخمّنهم. متكتبش نفس الرقم في الخانتين لأنهم مش نفس الحاجة.</div>
+      <h3>الإجمالي بيتحسب إزاي</h3>
+      <p>إجمالي الباخرة = إجمالي الأيام اللي فاتت + وردية النهاردة. لو الرقم مش مطابق، فيه يوم ناقص أو نقلة متسجلتش. دوّر قبل ما تسلم.</p>`,
+      q:[
+      {q:"«من بداية الوردية حتى الآن» و«إجمالي من بداية الباخرة» — إيه الفرق؟",o:["نفس الرقم","الأول تراكمي جوه الوردية والتاني كلي من أول الباخرة","الأول للصادر والتاني للوارد","الأول للقلاب والتاني للجرار"],a:1,why:"رقم جوه الوردية ورقم كلي على الباخرة."},
+      {q:"مين بيكتب الرقمين؟",o:["البرنامج بيجمعهم","الموظف بإيده","المقاول","التراكي بس"],a:1,why:"الاتنين بيتكتبوا بإيد الموظف، مفيش جمع أو تخمين."},
+      {q:"المساحة بتتعد بإيه؟",o:["بالقلاب","بالحرار","بالجامبو","بالطن"],a:1,why:"المساحة بالحرار."},
+      {q:"إجمالي الباخرة بيتحسب إزاي؟",o:["إجمالي الأيام اللي فاتت + وردية النهاردة","آخر تحديث بس","عدد القلابات × الوزن","بالتقدير"],a:0,why:"الإجمالي تراكمي على الباخرة."}
+      ]},
+    { id:"l42", t:"تخزين ولا مباشر ولا مساحة", m:8, b:`
+      <h3>تلات طرق للشغل</h3>
+      <ul>
+        <li><b>تخزين</b>: البضاعة بتتفرغ في المخزن أو الساحة وتقعد. النقلة بتروح للمخزن.</li>
+        <li><b>مباشر</b>: البضاعة بتتنقل من الباخرة للقلاب أو العربية على طول، بدون ما تقعد في مخزن. النقلة مباشرة للعميل.</li>
+        <li><b>مساحة</b>: البضاعة بتتفرش في مساحة مفتوحة، وبتتحسب بالحرار.</li>
+      </ul>
+      <h3>ليه التقسيم مهم</h3>
+      <p>لأن كل نوع بيتحاسب بطريقة، وكل نوع ليه أرقامه. التخزين بيفضل في المخزن، والمباشر بيمشي على طول. لو خلطت الاتنين، المخزن هيبان فيه بضاعة مش موجودة، والمباشر هيبان أقل من الحقيقة.</p>
+      <div class="box ex"><b>مثال</b>نفس العنبر فيه شغل تخزين وشغل مباشر. بيتفتح لكل نوع سطره، وكل سطر بيتقسم على المقاولين اللي شغالين عليه. مجموع كل نوع لازم يطابق رقمه.</div>
+      <h3>الثلاثة بيتقاسوا بنفس شكل التقسيم</h3>
+      <p>التخزين والمباشر والمساحة كلهم بيتقسمون على المقاولين بنفس الطريقة: نصيب كل مقاول، والمجموع = رقم العنبر. الفرق في الوحدة (قلاب / حرار) مش في طريقة التقسيم.</p>`,
+      q:[
+      {q:"«مباشر» معناه إيه؟",o:["البضاعة بتقعد في المخزن","البضاعة بتتنقل من الباخرة للعربية على طول","البضاعة بترجع للباخرة","البضاعة بتتوزن بس"],a:1,why:"المباشر بيمشي من غير مخزن."},
+      {q:"المساحة بتتفرق عن التخزين في إيه؟",o:["بتتحسب بالحرار وبتتفرش في مساحة مفتوحة","مفيش فرق","بتتحسب بالطن","بتتحسب بالجامبو"],a:0,why:"المساحة بالحرار في مكان مفتوح."},
+      {q:"عنبر فيه تخزين ومباشر. بيتسجلوا إزاي؟",o:["سطر واحد مجموع","سطر لكل نوع، وكل سطر مقسم على المقاولين","في الملاحظات","بيتأجلوا"],a:1,why:"كل نوع سطره ومجموعه."},
+      {q:"لو خلطت التخزين بالمباشر، إيه اللي بيحصل؟",o:["مفيش حاجة","المخزن يبان فيه بضاعة مش موجودة والمباشر أقل من الحقيقة","التقرير بيصلح لوحده","الكمية بتزيد"],a:1,why:"كل نوع بيتحاسب لوحده."}
+      ]},
+    { id:"l43", t:"صادر ووارد: الاتجاه على كل سطر", m:7, b:`
+      <h3>الاتجاه مش تفصيلة</h3>
+      <p>كل نقلات الوردية ليها اتجاه: وارد (تفريغ من الباخرة) أو صادر (شحن للباخرة). الاتجاه بيتسجل على السطر، والسطر اللي مش محدد اتجاهه بيبقى سطر ناقص.</p>
+      <h3>إزاي بتتقرأ</h3>
+      <ul>
+        <li><b>وارد</b>: بضاعة داخلة البلد. التفريغ. بتروح مخزن أو مباشر.</li>
+        <li><b>صادر</b>: بضاعة خارجة. الشحن. بتيجي من المخزن أو من عربيات العميل للباخرة.</li>
+      </ul>
+      <div class="box tip"><b>حيلة سهلة</b>اسأل نفسك: البضاعة داخلة البلد ولا خارجة منه؟ داخلة = وارد، خارجة = صادر. متسألش عن المعدة، اسأل عن البضاعة.</div>
+      <h3>في التقرير</h3>
+      <p>آخر اليوم التقرير بيطلع سطرين: إجمالي التفريغ وإجمالي الشحن. لو الاتجاهات متلخبطة، السطرين دول بيطلعوا غلط، والباخرة اللي بتحاسب عليها بتتحاسب على رقم مش بتاعها.</p>
+      <div class="box stop"><b>غلط بيكلف</b>تسجيل نقلات صادر في خانة الوارد. النتيجة: تفريغ زيادة وشحن ناقص. والاتنين بيتحاسبوا على أساسهم.</div>`,
+      q:[
+      {q:"البضاعة خارجة من البلد على باخرة. الاتجاه إيه؟",o:["وارد","صادر","تخزين","مساحة"],a:1,why:"خارجة = صادر (شحن)."},
+      {q:"سطر نقلات مش محدد فيه الاتجاه. حكمه إيه؟",o:["مقبول","سطر ناقص","بيتحسب وارد","بيتحسب صادر"],a:1,why:"الاتجاه جزء أساسي من السطر."},
+      {q:"التقرير آخر اليوم بيطلع كام سطر إجمالي للاتجاهات؟",o:["سطر واحد","سطرين: إجمالي التفريغ وإجمالي الشحن","تلاتة","مفيش"],a:1,why:"سطر للتفريغ وسطر للشحن."},
+      {q:"السؤال الصح لتحديد الاتجاه؟",o:["المعدة داخلة ولا خارجة؟","البضاعة داخلة البلد ولا خارجة؟","المقاول شغال ولا لأ؟","الوردية نهار ولا ليل؟"],a:1,why:"الاتجاه بيتحدد بالبضاعة."}
+      ]},
+    { id:"l44", t:"حصر وميزان ودرافت: أساس القياس", m:9, b:`
+      <h3>الكمية مش دايماً من نفس المصدر</h3>
+      <p>الطن اللي بيتكتب في التقرير مصدره واحد من تلاتة، وكل مصدر بيطلع رقم مختلف شوية عن التاني. عشان كده كل بضاعة بيتكتب معاها أساس القياس.</p>
+      <table class="tb"><tr><th>الأساس</th><th>معناه</th><th>بيستخدم في</th></tr>
+      <tr><td>حصر / عد</td><td>عدد الوحدات (جامبو، شكاير، حديد) وبيتضرب في وزن الوحدة</td><td>البضاعة المعدودة</td></tr>
+      <tr><td>ميزان</td><td>البضاعة بتتوزن على ميزان الرصيف</td><td>الخردة، السايب</td></tr>
+      <tr><td>درافت</td><td>غاطس الباخرة قبل وبعد — وزن بالفرق</td><td>البضاعة السايب الكبيرة</td></tr></table>
+      <h3>ليه الأساس بيتكتب</h3>
+      <p>لأن رقم الدرافت مش زي رقم الميزان. لو كتبت رقم درافت على إنه ميزان، العميل بيشوف فرق مش مفهوم. الأساس بيحمي الرقم إنه يتقرأ صح.</p>
+      <div class="box warn"><b>ممنوع</b>متكتبش «مباشر» كأساس قياس. المباشر طريقة شغل، مش أساس قياس. الأساس حصر أو ميزان أو درافت بس.</div>
+      <div class="box ex"><b>مثال من شغلنا</b>مركب معبا جامبو بيتقاس حصر/عد، ومركب خردة ممكن ميزان أو درافت. ونفس الباخرة ممكن يكون فيها مباشر — وده بيتكتب في طريقة الشغل مش في أساس القياس.</div>
+      <h3>الأساس بيتطبع في كل سطر</h3>
+      <p>في التقرير، أساس القياس بيتطبع جنب كل سطر بضاعة. من غير الأساس، الرقم مجهول المصدر.</p>`,
+      q:[
+      {q:"أساس القياس «درافت» معناه إيه؟",o:["عد الشكاير","وزن من غاطس الباخرة قبل وبعد","وزن على الميزان","تخزين في المخزن"],a:1,why:"الدرافت بيتقاس من غاطس الباخرة."},
+      {q:"إيه اللي ممنوع يتكتب كأساس قياس؟",o:["حصر","ميزان","مباشر","درافت"],a:2,why:"المباشر طريقة شغل، مش أساس قياس."},
+      {q:"ليه كل سطر بضاعة بيتكتب معاه أساس القياس؟",o:["عشان الشكل","عشان الرقم يبقى معروف المصدر وما يتقارنش بأساس تاني","عشان العميل بيحب كده","مش مهم"],a:1,why:"كل أساس بيطلع رقم مختلف، والخلط بيعمل فروق مش مفهومة."},
+      {q:"البضاعة المعدودة (جامبو/شكاير) بتتقاس بإيه؟",o:["درافت","حصر/عد","ميزان بس","مباشر"],a:1,why:"العدد × وزن الوحدة."},
+      {q:"نفس الباخرة فيها ميزان ومباشر. يتكتبوا إزاي؟",o:["المباشر كأساس قياس تاني","الأساس ميزان، والمباشر في طريقة الشغل","الاثنين في خانة واحدة","مفيش مباشر مع ميزان"],a:1,why:"الاتنين مش نفس الخانة."}
+      ]}
+    ]}
+);
+COURSE.weeks.push(
+  { n:5, t:"المقاولين والعمالة", d:"التوزيع على العنابر وتسجيل الأرقام",
+    lessons:[
+    { id:"l51", t:"المقاول والعداد", m:8, b:`
+      <h3>الشغل بيتعمل بمقاولين</h3>
+      <p>الشركة بتشغل بمقاولين على الرصيف. كل مقاول بيجيب معداته وعماله، وبيتحاسب على شغله. الموظف لازم يعرف: كل معدة وكل عامل تبع مين.</p>
+      <h3>العداد على العنبر</h3>
+      <p>العداد بيتكتب على مستوى العنبر، وبعدين بيتقسم على المقاولين اللي شغالين فيه. يعني:</p>
+      <ul>
+        <li>رقم العنبر: يومي وإجمالي.</li>
+        <li>نصيب كل مقاول: يومي وإجمالي.</li>
+        <li>مجموع نصيب المقاولين = رقم العنبر. لازم يطابق.</li>
+      </ul>
+      <div class="box ex"><b>مثال</b>عنبر 1: يومي 10 قلاب على مقاولين — أشرف العبد 4، السيد الجميل 6. الإجمالي 20 قلاب بيتقسم بنفس الطريقة. 4+6=10، ولو مش كده فيه غلط.</div>
+      <div class="box stop"><b>ممنوع</b>متكتبش نصيب مقاول برقم مش مساوي للعنبر وتكمّل. الفرق ده فلوس حد، ومش هيعدي في المراجعة.</div>
+      <h3>مقاول بيسيب العنبر</h3>
+      <p>لو مقاول خلص أو مشي، نصيبه بيتوقف عند آخر رقم، والباقي بيتقسم على اللي فضل. الرقم القديم مبيتمسحش.</p>`,
+      q:[
+      {q:"العداد بيتكتب على مستوى إيه؟",o:["المقاول الأول","العنبر وبعدين يتقسم على المقاولين","السواق","الباخرة بس"],a:1,why:"رقم العنبر ثم التقسيم على المقاولين."},
+      {q:"عنبر يومي 10 قلاب، مقاولين 4 و6. المطابقة إيه؟",o:["4+6=10 مطابق","لازم 5 و5","المقاول التاني غلط","المجموع مش مهم"],a:0,why:"مجموع الأنصبة لازم يساوي رقم العنبر."},
+      {q:"مقاول مشي في نص الوردية. نصيبه يعمل إيه؟",o:["بيتمسح","بيتوقف عند آخر رقم ويفضل مسجل","بيتوزع على الكل بالتساوي","بيتحول للمخزن"],a:1,why:"الرقم المسجل بيتمسك، والباقي بيتقسم على اللي فضل."},
+      {q:"إيه اللي لازم تعرفه عن كل معدة وكل عامل؟",o:["الاسم بس","تبع مين (المقاول)","السن","الراتب"],a:1,why:"المقاول هو اللي بيتحاسب على الشغل."}
+      ]},
+    { id:"l52", t:"توزيع المعدات على العنابر", m:8, b:`
+      <h3>المعدة بتتكتب مرتين: على العنبر وعلى المقاول</h3>
+      <p>عشان تعرف الشغل الحقيقي، لازم تعرف كل معدة شغالة في أنهي عنبر وتبع مين. معدتين بنفس النوع في عنبرين مختلفين دول رقمين مش رقم واحد.</p>
+      <h3>أرقام المعدات</h3>
+      <p>رقم القلاب أو رقم الونش هو اللي بيثبت إن المعدة دي شغالة فعلاً. من غير الأرقام، العدد بيبقى كلام. الأرقام هي اللي بتكشف المعدة اللي بتتكتب مرتين أو المعدة الوهمية.</p>
+      <div class="box tip"><b>روتين بسيط</b>أول الوردية: اكتب أرقام المعدات الشغالة. آخر الوردية: راجع الأرقام دي على اللي اشتغل فعلاً. الفرق هو اللي دخل وخرج.</div>
+      <h3>معدة بتتنقل</h3>
+      <p>معدة اتنقلت من عنبر لعنبر في نص الوردية: بتتقفل في الأول بالوقت اللي سابته، وبتفتح في التاني من وقت دخولها. من غير الوقت، الرقم هيتحسب على العنبرين.</p>
+      <h3>معدة الشركة ومعدة المقاول</h3>
+      <p>فيه معدات بتاعة الشركة (زي أوناش الميناء) وفيه معدات مقاولين. في التقرير، معدات المقاولين لازم تتحسب على المقاول، ومعدات الشركة على الشركة. الخلط بيخلي المقاول بيتحاسب على معدة مش بتاعته.</p>`,
+      q:[
+      {q:"معدة اتنقلت من عنبر لعنبر في نص الوردية. تتسجل إزاي؟",o:["على العنبر الجديد بس","بتتقفل في الأول بالوقت وبتفتح في التاني","على العنبرين طول الوردية","مش بتسجل"],a:1,why:"الوقت هو اللي بيحدد نصيب كل عنبر."},
+      {q:"ليه بنسجل أرقام المعدات مش العدد بس؟",o:["عشان الشكل","الأرقام بتثبت إن المعدة شغالة فعلاً وبتكشف التكرار","عشان المقاول بيطلب","مش مهم"],a:1,why:"الأرقام هي الدليل على الوجود الفعلي."},
+      {q:"معدة الشركة بتتحسب على مين؟",o:["على المقاول","على الشركة","على السواق","على المخزن"],a:1,why:"معدات الشركة للشركة ومعدات المقاول للمقاول."},
+      {q:"نفس النوع في عنبرين مختلفين. العدد بيتكتب إزاي؟",o:["رقم واحد مجمع","رقم لكل عنبر","في الملاحظات","على حسب المقاول"],a:1,why:"كل عنبر رقمه لوحده."}
+      ]},
+    { id:"l53", t:"العمالة: العدد والتبعية", m:7, b:`
+      <h3>العمالة بتتعد زي المعدات</h3>
+      <p>لكل مقاول عدد عمال، والعدد بيتسجل وردية بوردية. العدد الإجمالي على الرصيف = مجموع عمال المقاولين. مفيش «عمالة عامة» مش معروف تبع مين.</p>
+      <h3>الدخول والخروج</h3>
+      <p>العمالة بتزيد وتقل جوه الوردية. عشان كده بنسجل التغير: دخل كام عامل، خرج كام، والساعة كام. الرقم اللي في التحديث هو الفرق، والرقم اللي في التقرير هو الإجمالي.</p>
+      <div class="box ex"><b>مثال</b>بداية الوردية 18 عامل. بعد ساعتين بقوا 22. في التحديث: +4 عمال، ومعاهم اسم المقاول اللي زوّد.</div>
+      <h3>ليه العدد مهم</h3>
+      <p>العمالة بتكلف. ومقاول بياخد أرقام نقلات أكبر من عدد عماله ومعداته بيبقى فيه سؤال. العدد بيحمي الشركة وبيحمي المقاول الشغال بجد.</p>
+      <div class="box warn"><b>خد بالك</b>العدد اللي بيتكتب هو اللي حاضر وشغال على الرصيف، مش اللي على الورق في العقد.</div>`,
+      q:[
+      {q:"إجمالي العمالة على الرصيف بيتحسب إزاي؟",o:["تقدير","مجموع عمال المقاولين","عدد المعدات × 2","من العقد"],a:1,why:"مجموع عمال المقاولين."},
+      {q:"العمالة زادت 4 في الوردية. في التحديث بيتكتب إيه؟",o:["الإجمالي 22","+4 عمال مع اسم المقاول","18","في الملاحظات"],a:1,why:"التحديث بيقول الفرق ومن مين."},
+      {q:"العدد المطلوب تسجيله هو إيه؟",o:["اللي في العقد","الحاضر الشغال على الرصيف","اللي في السكن","المتوقع بكرة"],a:1,why:"الحاضر الشغال فعلاً."},
+      {q:"مقاول بأرقام نقلات أكبر من عماله ومعداته — ده معناه إيه؟",o:["مفيش مشكلة","سؤال لازم يتراجع","بيتسجل وخلاص","بيتضاعف"],a:1,why:"التناسب بين الأرقام والموارد هو اللي بيكشف الغلط."}
+      ]}
+    ]},
+
+  { n:6, t:"التحديث الدوري ونهاية الوردية", d:"يتكتب إيه، إمتى، ومين بيستلم",
+    lessons:[
+    { id:"l61", t:"التحديث الدوري: بيقول إيه", m:8, b:`
+      <h3>التحديث مش صورة للتقرير</h3>
+      <p>التحديث الدوري بيقول اللي اتغير من التحديث اللي قبله. التقرير الرسمي بيقول الإجمالي آخر الوردية. الاتنين مختلفين في الهدف.</p>
+      <table class="tb"><tr><th></th><th>التحديث الدوري</th><th>التقرير الرسمي</th></tr>
+      <tr><td>بيقول إيه</td><td>الفرق من التحديث اللي قبله</td><td>الإجمالي والوردية والمتبقي</td></tr>
+      <tr><td>إمتى</td><td>كل فترة متفق عليها جوه الوردية</td><td>آخر الوردية</td></tr>
+      <tr><td>لمين</td><td>الإدارة / جروب التشغيل</td><td>المكتب والشركة</td></tr></table>
+      <h3>مكونات التحديث</h3>
+      <ul>
+        <li>النقلات والكمية في الفترة دي.</li>
+        <li>المعدات الداخلة والخارجة، بالعدد والمقاول.</li>
+        <li>تغير العمالة.</li>
+        <li>التوقفات الجديدة وأسبابها.</li>
+        <li>ملاحظة قصيرة.</li>
+      </ul>
+      <div class="box tip"><b>قاعدة</b>لو مفيش أي تغيير، اكتب «بدون تغيير». التحديث الفاضي أو الساكت بيخلي الناس تسأل، والرسالة اللي بتجاوب السؤال قبل ما يتسأل هي اللي بتبني الثقة.</div>`,
+      q:[
+      {q:"التحديث الدوري بيقول إيه؟",o:["الإجمالي الكلي","اللي اتغير من التحديث اللي قبله","خطة بكرة","أسماء العمال"],a:1,why:"التحديث بيقول الفرق."},
+      {q:"مفيش تغيير في الفترة. تعمل إيه؟",o:["متبعتش حاجة","تكتب «بدون تغيير»","تبعت صفر","تبعت التحديث القديم"],a:1,why:"«بدون تغيير» رسالة واضحة وبتقطع السؤال."},
+      {q:"التقرير الرسمي بيتعمل إمتى؟",o:["كل ساعة","آخر الوردية","أول الشهر","عند الطلب بس"],a:1,why:"التقرير آخر الوردية."},
+      {q:"إيه اللي مش من مكونات التحديث؟",o:["النقلات في الفترة","المعدات الداخلة والخارجة","التوقفات","حساب مرتبات المقاولين"],a:3,why:"المرتبات مش شغل الموظف في التحديث."}
+      ]},
+    { id:"l62", t:"الدخول والخروج", m:8, b:`
+      <h3>سجل بسيط يمنع اللخبطة</h3>
+      <p>كل حركة معدة أو عمالة بتتكتب بسطر: النوع (دخول / خروج)، المعدة، العدد، المقاول، أرقام السيارات، والوقت. السطر ده هو اللي بيخلي التحديث مقنع.</p>
+      <div class="box ex"><b>مثال</b>خروج: عدد 2 قلاب — مقاول النور للنقل — أرقام: 4567، 4568 — الساعة 3:20.</div>
+      <h3>التغير بيتحسب مش بيتكتب</h3>
+      <p>مجموع التغير لكل نوع معدة بيتحسب من سطور الدخول والخروج، مش من دماغك. لو كتبت الرقم بإيدك، ومجموع السطور مش مطابق، يبقى فيه سطر ناقص.</p>
+      <h3>الوقت مهم</h3>
+      <p>من غير الوقت، مش هتعرف المعدة كانت شغالة قد إيه. معدتين خرجوا الساعة 2 و6 مش زي الاتنين خرجوا 6.</p>
+      <div class="box stop"><b>غلط</b>تسجيل خروج معدة من غير رقمها. بعد كده محدش يعرف هي خرجت فعلاً ولا العدد بس اللي اتغير.</div>`,
+      q:[
+      {q:"سطر الدخول/الخروج لازم فيه إيه؟",o:["النوع والمعدة والعدد والمقاول والأرقام والوقت","النوع بس","اسم السواق","الملاحظات"],a:0,why:"السطر الكامل هو اللي يثبت الحركة."},
+      {q:"التغير الكلي لكل نوع بيتحسب إزاي؟",o:["بالإيد","من مجموع سطور الدخول والخروج","بالتقدير","من التقرير القديم"],a:1,why:"الحساب من السطور بيكشف النقص."},
+      {q:"ليه الوقت مهم في الخروج؟",o:["عشان الشكل","عشان تعرف المعدة شغالة قد إيه","عشان المرتب","مش مهم"],a:1,why:"الوقت بيحدد مدة الشغل."},
+      {q:"خرجت معدة من غير رقمها. المشكلة إيه؟",o:["مفيش مشكلة","محدش يعرف هي خرجت فعلاً ولا العدد بس اتغير","الرقم بيتولد لوحده","بتتحسب مرتين"],a:1,why:"الرقم هو الدليل."}
+      ]},
+    { id:"l63", t:"التوقفات والملاحظات", m:8, b:`
+      <h3>التوقف بيتسجل بالتفاصيل</h3>
+      <p>أي توقف: إمتى بدأ، إمتى خلص، ليه، وإيه اللي أثر عليه. «توقف شوية» مش توقف مسجل.</p>
+      <ul>
+        <li>سبب التوقف: مطر، عطل ونش، استنى عربية، مشكلة في المستندات.</li>
+        <li>الأثر: باخرة واقفة، عنبر واقف، أو الشغل كله.</li>
+        <li>المدة بالساعات.</li>
+      </ul>
+      <h3>الملاحظات بتتولد من البيانات</h3>
+      <p>ملاحظات التقرير مش كلام حر. المفروض تتكتب من الأرقام نفسها: باخرة متبقي فيها كذا، عنبر فيه فرق بين المقاولين والعنبر، معدة خرجت ومرجعتش، توقف أخّر الشغل.</p>
+      <div class="box tip"><b>ليه</b>لأن الملاحظة المكتوبة من رقم بتفضل صح بعد أسبوع، والملاحظة المكتوبة من دماغ الموظف بتفضل ذكرى.</div>
+      <h3>الملاحظة اللي بتفرق</h3>
+      <p>«الونش البري C-12 واقف من 3:20 بسبب عطل، والباخرة بتشتغل بونش واحد» — دي ملاحظة بتفسر رقم ناقص. «فيه مشكلة» مش ملاحظة.</p>`,
+      q:[
+      {q:"التوقف لازم يتسجل فيه إيه؟",o:["كلمة «توقف»","البداية والنهاية والسبب والأثر","اسم المقاول بس","مفيش"],a:1,why:"التفاصيل هي اللي بتفسر النقص في الأرقام."},
+      {q:"ملاحظات التقرير بتتكتب من إيه؟",o:["من دماغ الموظف","من البيانات نفسها","من الرسايل","من الذاكرة"],a:1,why:"الملاحظة المولدة من رقم بتفضل صح."},
+      {q:"«فيه مشكلة» — ملاحظة كافية؟",o:["أيوه","لأ، لازم تقول إيه المشكلة وأثرها","أيوه لو صغيرة","حسب المدير"],a:1,why:"الملاحظة لازم تفسر الرقم."},
+      {q:"ملاحظة كويسة شكلها إيه؟",o:["الونش البري واقف من 3:20 والباخرة بونش واحد","الشغل تعبان","كله تمام","مفيش ملاحظات"],a:0,why:"ملاحظة فيها وقت وسبب وأثر."}
+      ]}
+    ]},
+
+  { n:7, t:"التقرير الرسمي", d:"الكميات المشحونة والمفرغة والإجمالي والمتبقي",
+    lessons:[
+    { id:"l71", t:"أعمدة التقرير", m:9, b:`
+      <h3>التقرير اللي بيتسلم للمكتب</h3>
+      <p>تقرير الكميات المشحونة والمفرغة هو المستند الرسمي. شكله ثابت، وأعمدته مش بتتغير من موظف لموظف.</p>
+      <table class="tb"><tr><th>العمود</th><th>بيتكتب فيه</th></tr>
+      <tr><td>م</td><td>رقم السطر</td></tr>
+      <tr><td>رصيف التراكي</td><td>الرصيف</td></tr>
+      <tr><td>اسم الباخرة</td><td>الباخرة (يتدمج على سطورها)</td></tr>
+      <tr><td>الشركة</td><td>صاحبة البضاعة</td></tr>
+      <tr><td>البضاعة</td><td>اسم البضاعة</td></tr>
+      <tr><td>طريقة القياس</td><td>حصر / ميزان / درافت</td></tr>
+      <tr><td>الكمية بالطن</td><td>كمية السطر</td></tr>
+      <tr><td>عدد الأوناش</td><td>مركب، هاندلر، بري، خرطوم، سيور</td></tr>
+      <tr><td>نهاري</td><td>وردية، إجمالي، متبقي، ملاحظات</td></tr>
+      <tr><td>ليلي</td><td>وردية، إجمالي، متبقي، ملاحظات</td></tr>
+      <tr><td>المخزن / الساحة</td><td>مكان التخزين</td></tr>
+      <tr><td>ملاحظات</td><td>ملاحظة السطر</td></tr></table>
+      <h3>سطر لكل بضاعة</h3>
+      <p>مش سطر لكل باخرة. الباخرة اللي عليها بضاعتين ليها سطرين، واسمها بيتكتب مرة ويتدمج على السطرين. نفس الكلام على الرصيف.</p>
+      <div class="box warn"><b>خد بالك</b>عمود الشركة ممكن يكون فيه أكتر من شركة على نفس الباخرة، كل واحدة بكميتها في سطرها. ده مش غلط، ده شغل عادي.</div>`,
+      q:[
+      {q:"التقرير بيتكتب سطر لكل إيه؟",o:["باخرة","بضاعة","مقاول","رصيف"],a:1,why:"سطر لكل بضاعة، والباخرة والرصيف بيتدمجوا."},
+      {q:"عمود «طريقة القياس» فيه إيه؟",o:["تخزين / مباشر","حصر / ميزان / درافت","نهاري / ليلي","قلاب / جرار"],a:1,why:"أساس القياس التلاتة."},
+      {q:"أعمدة النهاري والليلي في التقرير؟",o:["وردية وإجمالي ومتبقي وملاحظات","عدد ووزن","مقاول ومعدة","تاريخ ووقت"],a:0,why:"أربع خانات لكل وردية."},
+      {q:"باخرة عليها بضاعتين. التقرير بيتكتب إزاي؟",o:["سطر واحد","سطرين واسم الباخرة متدمج","باخرتين","في الملاحظات"],a:1,why:"سطر لكل بضاعة."}
+      ]},
+    { id:"l72", t:"وردية وإجمالي ومتبقي", m:9, b:`
+      <h3>تلات أرقام لكل بضاعة</h3>
+      <ul>
+        <li><b>وردية</b>: اللي اتعمل في الوردية دي بس.</li>
+        <li><b>إجمالي</b>: اللي اتعمل على البضاعة من أول الشغل.</li>
+        <li><b>متبقي</b>: اللي لسه فاضل من كمية البضاعة.</li>
+      </ul>
+      <div class="box ex"><b>مثال</b>بضاعة 1000 طن، اتعمل فيها قبل النهاردة 600، والوردية دي 150. يبقى: وردية 150، إجمالي 750، متبقي 250.</div>
+      <h3>المتبقي = الكمية − الإجمالي</h3>
+      <p>المتبقي بيتحسب من كمية البضاعة الكلية ناقص الإجمالي. لو المتبقي طالع سالب، يبقى فيه كمية اتكتبت زيادة أو الكمية الكلية غلط. مش بيتسجل بالسالب وخلاص.</p>
+      <div class="box stop"><b>غلط بيكلف</b>تحط رقم الوردية في خانة الإجمالي. ساعتها الإجمالي بيبقى ناقص، والمتبقي بيطلع أكبر من الحقيقة، والباخرة بتبان لسه فيها بضاعة وهي خلصت.</div>
+      <h3>الليلية ليها نفس التلات أرقام</h3>
+      <p>التقرير فيه نفس الأربع خانات للنهاري والليلي: وردية، إجمالي، متبقي، ملاحظات. الإجمالي في الليلي هو إجمالي اليوم كله بعد الليلية، مش إجمالي الليلية بس.</p>`,
+      q:[
+      {q:"بضاعة 1000 طن، إجمالي قبل النهاردة 600، وردية النهاردة 150. المتبقي كام؟",o:["400","250","750","150"],a:1,why:"1000 − 750 = 250."},
+      {q:"المتبقي بيتحسب إزاي؟",o:["الكمية − الإجمالي","الوردية + الإجمالي","الإجمالي − الوردية","بالتقدير"],a:0,why:"الكمية الكلية ناقص الإجمالي."},
+      {q:"المتبقي طلع بالسالب. معناه إيه؟",o:["عادي","فيه كمية زيادة أو الكمية الكلية غلط","الباخرة خلصت","لازم يتكتب بالسالب"],a:1,why:"السالب علامة على خطأ في الأرقام."},
+      {q:"الإجمالي في خانة الليلي معناه إيه؟",o:["إجمالي الليلية بس","إجمالي اليوم كله بعد الليلية","إجمالي الشهر","المتبقي"],a:1,why:"الإجمالي تراكمي، مش خاص بالوردية."}
+      ]},
+    { id:"l73", t:"سطور الإجمالي والمراجعة قبل التسليم", m:8, b:`
+      <h3>سطرين تحت الجدول</h3>
+      <p>تحت الجدول سطرين: إجمالي التفريغ وإجمالي الشحن. الأول مجموع الوارد، والتاني مجموع الصادر. مش مجموع واحد للكل.</p>
+      <h3>مراجعة قبل التسليم</h3>
+      <ul>
+        <li>كل سطر بضاعة ليه أساس قياس مكتوب.</li>
+        <li>كل سطر ليه اتجاه (وارد / صادر).</li>
+        <li>إجمالي كل باخرة = مجموع سطورها.</li>
+        <li>المتبقي مش سالب.</li>
+        <li>الأوناش والشفاطات والسيور متطابقة مع اللي شغال فعلاً.</li>
+        <li>الملاحظات مفسّرة لأي رقم ناقص.</li>
+      </ul>
+      <div class="box tip"><b>قاعدة</b>التقرير اللي بيتسلم من غير مراجعة بيرجع. والرجوع بياخد وقت أكتر من المراجعة.</div>
+      <h3>الأرقام اللي بتتكتب بإيدك</h3>
+      <p>فيه أرقام البرنامج مش بيجمعها لك: إجمالي النقلات من بداية المركب، ورقم الوردية الحالية، والإجمالي التراكمي. بتتكتب بإيدك، والبرنامج بيعرضها بس. عشان كده المراجعة مهمة: مفيش حد هيلاحظ الغلط غيرك.</p>`,
+      q:[
+      {q:"سطرين الإجمالي تحت الجدول معناهم إيه؟",o:["إجمالي التفريغ وإجمالي الشحن","إجمالي النهاري والليلي","إجمالي القلابات والجرارات","إجمالي الشهر"],a:0,why:"تفريغ وشحن، مش مجموع واحد."},
+      {q:"إجمالي الباخرة لازم يساوي إيه؟",o:["مجموع سطورها","الوردية الأخيرة","المتبقي","عدد الأوناش"],a:0,why:"مجموع السطور = إجمالي الباخرة."},
+      {q:"إيه اللي لازم تراجعه في الملاحظات؟",o:["إنها مفسّرة لأي رقم ناقص","إنها طويلة","إنها مكتوبة بالإنجليزي","مفيش"],a:0,why:"الملاحظة بتفسر الرقم."},
+      {q:"إجمالي النقلات من بداية المركب مين بيجيبه؟",o:["البرنامج بيجمعه","الموظف بيكتبه بإيده","المقاول","التراكي"],a:1,why:"بيتكتب بإيد الموظف، والبرنامج بيعرضه بس."}
+      ]}
+    ]}
+);
+COURSE.weeks.push(
+  { n:8, t:"السلامة والمخاطر", d:"قواعد عامة عالمية، وبعدها الامتحان النهائي",
+    lessons:[
+    { id:"l81", t:"قبل أي شغل: تقييم المخاطر", m:9, b:`
+      <div class="box gl"><b>مصدر المحتوى</b>الوحدة دي مبنية على مبادئ عامة من إرشادات سلامة الموانئ عند منظمة العمل الدولية (ILO) والمنظمة البحرية الدولية (IMO)، ومبادئ إدارة السلامة في ISO 45001. دي مبادئ عامة مش نصوص لوائح، والقواعد المعتمدة عندنا في الشركة ومسؤول السلامة هي اللي بتمشي.</div>
+      <h3>قبل ما تبدأ: إيه اللي ممكن يجرح حد</h3>
+      <p>قبل أي شغل، اسأل تلات أسئلة: إيه اللي ممكن يحصل؟ إيه أسوأ حاجة ممكن تحصل؟ وإيه اللي بيمنعها؟ ده جوهر تقييم المخاطر في أي نظام سلامة محترم.</p>
+      <ul>
+        <li><b>الخطر</b>: حاجة ممكن تضر (حمل معلق، سطح زلق، معدة بتتحرك).</li>
+        <li><b>الخطر المحتمل</b>: قد إيه ممكن يحصل وكام واحد ممكن يتأثر.</li>
+        <li><b>التحكم</b>: إزاي نمنعه — نبعد الناس، نغيّر الطريقة، نستخدم معدة أأمن، ونسيب الحماية الشخصية آخر حاجة.</li>
+      </ul>
+      <h3>حقك تقول لأ</h3>
+      <p>في أي نظام سلامة جاد، أي عامل ليه حق يوقف الشغل لو شايف خطر مباشر على حياة حد. التوقف مش عقاب، التوقف شغل. اللي بيسكت على خطر عشان ميزعلش حد هو اللي بيسبب الحادثة.</p>
+      <div class="box stop"><b>مبدأ</b>مفيش كمية بضاعة تستاهل إصابة. لو الشغل مش أمان، الشغل بيقف ويتصلح الأول.</div>
+      <h3>الترتيب الصح للتحكم</h3>
+      <p>الأول تشيل الخطر من أصله، وبعدين تعزل الناس عنه، وبعدين تنظم الشغل، وبعدين تستخدم معدات حماية، والكلام المكتوب على الورق آخر حاجة لوحده مش كفاية.</p>`,
+      q:[
+      {q:"أول حاجة تعملها قبل أي شغل إيه؟",o:["تشوف كام واحد موجود","تقيّم المخاطر وتحدد اللي يمنعها","تكتب تقرير","تبدأ بسرعة"],a:1,why:"تقييم المخاطر قبل الشغل هو الأساس."},
+      {q:"عامل شايف خطر مباشر على حياة زميله. يعمل إيه؟",o:["يكمل ويبلّغ بعدين","يوقف الشغل ويبلّغ","يسكت","يستنى المشرف"],a:1,why:"حق إيقاف الشغل عند الخطر المباشر مبدأ أساسي."},
+      {q:"ترتيب التحكم الصح؟",o:["حماية شخصية الأول","تشيل الخطر من أصله ثم تعزل الناس ثم تنظم ثم حماية شخصية","ورق ومحاضرات","عقاب اللي بيغلط"],a:1,why:"إزالة الخطر أولاً، والحماية الشخصية آخر خط."},
+      {q:"مصدر الوحدة دي إيه؟",o:["قواعد محلية مرتجلة","مبادئ عامة من ILO وIMO وISO 45001","كتالوج معدات","قرار مقاول"],a:1,why:"مبادئ عامة، والقواعد المعتمدة عندنا هي اللي تمشي."}
+      ]},
+    { id:"l82", t:"الرفع والأحمال", m:9, b:`
+      <div class="box gl"><b>مبدأ عام</b>مبادئ الرفع الآمن متشابهة في كل معايير الموانئ: حمل متوازن، حبال سليمة، إشارة واحدة، ومحدش تحت الحمل. التفاصيل الفنية بتيجي من كتالوج المعدة ومسؤول السلامة.</div>
+      <h3>محدش تحت الحمل</h3>
+      <p>أي حمل معلق = منطقة ممنوعة. الحبل ممكن يقطع، الشبكة ممكن تتفتح، الحمل ممكن يتزحلق. الوقوف تحت الحمل مش «شجاعة»، ده خطر مباشر على الحياة.</p>
+      <h3>قبل الرفع</h3>
+      <ul>
+        <li>الوزن معروف في حدود قدرة المعدة.</li>
+        <li>الحبال والشبكات سليمة ومربوطة صح.</li>
+        <li>الطريق فاضي ومحدش واقف فيه.</li>
+        <li>إشارة واحدة بس: واحد بيشاور، والباقي بيسمع.</li>
+      </ul>
+      <div class="box warn"><b>خد بالك</b>الرياح القوية بتخلي الحمل المعلق يتحرك لوحده. لو الرياح فوق الحد المسموح، الرفع بيقف. القرار مش قرار السواق لوحده.</div>
+      <h3>لفائف الحديد</h3>
+      <p>لفائف الحديد بتتدحرج. لازم تتثبت بمساند (تشوكات) ومحدش يقف في اتجاه دحرجتها. الخردة السايب في الجرب بتتحرك جوه الجرب لو مش محملة صح.</p>
+      <h3>الرافعة والمعدة اللي بتشتغل</h3>
+      <p>معدة شغالة ليها نطاق. الاقتراب من نطاق المعدة من غير اتفاق مع السواق أو المشغّل خطر. العامل بيعرف النطاق من الشغل نفسه، مش من الشكل.</p>`,
+      q:[
+      {q:"إيه الحاجة الممنوعة تماماً في الرفع؟",o:["الوقوف تحت الحمل المعلق","الإشارة بإيد واحدة","الشغل في النهار","استخدام الشبكات"],a:0,why:"الوقوف تحت الحمل خطر مباشر على الحياة."},
+      {q:"قبل الرفع لازم تتأكد من إيه؟",o:["الوزن في حدود المعدة والحبال سليمة والطريق فاضي","اسم المقاول","عدد العمال","وقت الوردية"],a:0,why:"الوزن والحبال والطريق قبل أي رفع."},
+      {q:"الرياح قوية والحمل معلق. تعمل إيه؟",o:["تكمل بسرعة","توقف الرفع","تزود الحمولة","تستنى شوية وتكمل بنفس الطريقة"],a:1,why:"الرياح فوق الحد = وقف الرفع."},
+      {q:"لفائف الحديد خطرها إيه؟",o:["بتتدحرج","بتتكسر","بتزيد الوزن","مفيش خطر"],a:0,why:"لازم تثبيت ومساند ومحدش في اتجاه الدحرجة."}
+      ]},
+    { id:"l83", t:"الحركة في الرصيف", m:8, b:`
+      <div class="box gl"><b>مبدأ عام</b>فصل المشاة عن المعدات المتاحة هو أساس سلامة الرصيف في كل المعايير. في الميناء المعدات بتتحرك في كل اتجاه، والمشي في مكان مش مخصص هو الخطر الأول.</div>
+      <h3>المشي في الرصيف</h3>
+      <ul>
+        <li>امشي في المسار المخصص، مش بين القلابات.</li>
+        <li>خلي بالك من صوت المعدة ورا ضهرك، خصوصاً القلاب اللي بيرجع.</li>
+        <li>ممنوع الموبايل في ودنك وسط حركة المعدات.</li>
+        <li>الملابس العاكسة ضرورية في الليل.</li>
+      </ul>
+      <h3>القلاب والجرار</h3>
+      <p>القلاب بيرجع وبيقلب. المنطقة وراه والجنب اللي بيقلب عليه مناطق ممنوعة وقت الحركة. الجرار بيجر — الحبل أو القضيب اللي بيجر بيه بيبقى مشدود، والاقتراب منه خطر.</p>
+      <div class="box stop"><b>ممنوع</b>الركوب على القلاب أو الجرار في الشغل. وممنوع الركوب على درجة المعدة أو بين المقطورة والقلاب.</div>
+      <h3>حواف الرصيف والمياه</h3>
+      <p>الوقوف قريب من حرف الرصيف من غير حماية خطر سقوط. السقوط في الماء وسط شغل الميناء حادثة قاتلة، والسترة العائمة بتفرق.</p>
+      <h3>السقالات والسلالم</h3>
+      <p>السلالم بتستخدم بزاوية صح ومتثبتة. السلم المرتكز على حاجة مش ثابتة بيقع بأول حركة.</p>`,
+      q:[
+      {q:"القلاب بيرجع. المنطقة اللي وراه حكمها إيه؟",o:["عادي تقف فيها","منطقة ممنوعة وقت الحركة","للتحميل بس","للمشرف بس"],a:1,why:"مناطق حركة القلاب ممنوعة وقت الحركة."},
+      {q:"الركوب على القلاب في الشغل؟",o:["مسموح لو قصير","ممنوع","مسموح للسواق بس","مسموح في الليل"],a:1,why:"ممنوع تماماً."},
+      {q:"إيه أهم حاجة بتحمي المشي في الرصيف؟",o:["فصل المشاة عن المعدات والمسار المخصص","الجري","الصفارة","المشي بسرعة"],a:0,why:"فصل المشاة عن المعدات أساس السلامة."},
+      {q:"الوقوف قريب من حرف الرصيف خطر ليه؟",o:["بيطول الوقت","خطر سقوط في الماء","بيزعل المشرف","بيوقف الشغل"],a:1,why:"السقوط في الماء حادثة قاتلة."}
+      ]},
+    { id:"l84", t:"الليل والحرارة والإبلاغ", m:8, b:`
+      <div class="box gl"><b>مبدأ عام</b>الإبلاغ عن الحوادث والحوادث اللي كادت تحصل (near miss) هو أساس أي نظام سلامة ناجح. الحدث اللي بيتسجل بيتصلح، واللي بيتسكت عليه بيتكرر.</div>
+      <h3>الوردية الليلية</h3>
+      <ul>
+        <li>الإنارة: الرصيف والحواف والمسارات لازم تكون منورة. بقعة ضلمة = خطر.</li>
+        <li>الملابس العاكسة إجباري، والانتباه بيقل في الليل.</li>
+        <li>المولدات وضوضاء المعدات بتغطي على صوت التنبيه.</li>
+      </ul>
+      <h3>الحرارة والرطوبة</h3>
+      <p>في الصيف الشغل في الشمس بيتعب أسرع. الإجهاد الحراري بيبدأ بدوخة وصداع، ولو حد حس بيه لازم يبطل شغل ويشرب ميه ويقعد في ضل. الكلام على «الرجولة» في الحر مش شغل، ده خطر.</p>
+      <h3>الإبلاغ عن الحادث</h3>
+      <p>أي إصابة، وأي حادثة كادت تحصل، بتتبلغ فوراً: إيه حصل، فين، إمتى، مين كان موجود، وإيه اللي اتعمل. التبليغ مش اتهام لحد، التبليغ هو اللي بيمنع التكرار.</p>
+      <div class="box tip"><b>قاعدة</b>الحادثة اللي كادت تحصل بنفس خطورة الحادثة اللي حصلت، لأنها كانت ممكن تحصل. سجلها.</div>
+      <h3>معدات الحماية الشخصية</h3>
+      <p>الخوذة، الحذاء الأمان، السترة العاكسة، القفازات، وسترة النجاة قرب المياه. الحماية الشخصية آخر خط دفاع، مش بديل عن تنظيم الشغل. لو الحماية الشخصية هي الحاجة الوحيدة اللي بتحميك، يبقى الشغل فيه مشكلة.</p>`,
+      q:[
+      {q:"حادثة كادت تحصل ومسابتش إصابة. تعمل إيه؟",o:["متقولش حاجة لأنها عدت","تبلغ عنها زي الحادثة","تكتبها بعد أسبوع","تحكيها للزمايل بس"],a:1,why:"الـ near miss بيمنع الحادثة الحقيقية."},
+      {q:"الإجهاد الحراري بيبدأ بإيه؟",o:["دوخة وصداع","نوم","جوع","كحة"],a:0,why:"أول علامات الإجهاد الحراري الدوخة والصداع."},
+      {q:"الحماية الشخصية موقعها إيه في ترتيب التحكم؟",o:["الأول","آخر خط دفاع","بديل عن تنظيم الشغل","مش مهمة"],a:1,why:"آخر خط، مش بديل عن التنظيم."},
+      {q:"الوردية الليلية أهم خطر فيها إيه؟",o:["قلة الإنارة والانتباه الأقل","الحرارة","الزحمة","الميه"],a:0,why:"الإنارة والانتباه في الليل أخطر حاجة."}
+      ]}
+    ]}
+);
+
+/* ================= الامتحان النهائي ================= */
+var FINAL = [
+{q:"الباخرة عليها بضاعتين لشركتين. التقرير بيتكتب إزاي؟",o:["سطر واحد","سطر لكل بضاعة والباخرة متدمجة","باخرتين","في الملاحظات"],a:1,why:"سطر لكل بضاعة، واسم الباخرة والرصيف متدمجين."},
+{q:"إيه اللي بيفتح يوم جديد للباخرة؟",o:["زرار يوم جديد","تغيير التاريخ","بداية الليلية","التقرير"],a:1,why:"تغيير التاريخ هو اللي بيفتح يوم جديد."},
+{q:"الوردية الليلية بتخلص إمتى؟",o:["نفس اليوم","تاني يوم الصبح","نص الليل","بعد 12 ساعة بالظبط من الصبح"],a:1,why:"الليلية بتعدي نص الليل وبتخلص الصبح."},
+{q:"أوناش المركب بتتكتب في أي عمود؟",o:["بري","مركب","هاندلر","سيور"],a:1,why:"عمود مركب لأوناش الباخرة."},
+{q:"الونش البري شغله إيه؟",o:["رفع من العنبر للسطح","تكملة الرفع من جنب الباخرة للقلاب أو الساحة","الوزن","الإنارة"],a:1,why:"البري على الرصيف بيكمل الحركة."},
+{q:"الشفاط بيتشغل في إيه؟",o:["الخردة","المواد السايلة والحبوب","الحديد","الكونتينرات"],a:1,why:"الشفاط للمواد اللي بتتسحب بالهوا."},
+{q:"«يومي 5 ج بعدد 250 جامبو بوزن 250 طن» — التلات أرقام معناها؟",o:["5 طن، 250 جرار، 250 جامبو","5 جرارات، 250 جامبو، 250 طن","5 جامبو، 250 قلاب، 250 طن","كلهم أطنان"],a:1,why:"جرار / جامبو / طن."},
+{q:"عنبر إجمالي 20 قلاب ومقاولين 4 و6. المشكلة إيه؟",o:["مفيش","مجموع الأنصبة لازم يساوي 20","لازم 10 و10","العنبر ملغي"],a:1,why:"الأنصبة لازم تضيف للرقم الكلي."},
+{q:"«تخزين» و«مباشر» الفرق بينهم إيه؟",o:["التخزين بيروح المخزن والمباشر بيمشي على طول","التخزين بالحرار","المباشر للصادر بس","مفيش فرق"],a:0,why:"المباشر بيمشي بدون مخزن."},
+{q:"«صادر» معناه إيه؟",o:["بضاعة داخلة","بضاعة خارجة (شحن)","بضاعة في المخزن","بضاعة مرتجعة"],a:1,why:"صادر = شحن للباخرة."},
+{q:"أساس القياس المسموح فيه إيه؟",o:["حصر / ميزان / درافت","مباشر / تخزين","قلاب / جرار","نهاري / ليلي"],a:0,why:"المباشر طريقة شغل مش أساس قياس."},
+{q:"الدرافت بيتقاس من إيه؟",o:["الميزان","غاطس الباخرة","عدد الشكاير","عدد القلابات"],a:1,why:"الدرافت من الغاطس."},
+{q:"«من بداية الوردية حتى الآن» و«إجمالي من بداية الباخرة»؟",o:["نفس الرقم","رقم جوه الوردية ورقم كلي على الباخرة","الاتنين بالإيد ومش مهمين","الاتنين للبرنامج"],a:1,why:"رقمين مختلفين، والاتنين بيتكتبوا بإيد الموظف."},
+{q:"التحديث الدوري بيقول إيه؟",o:["الإجمالي","اللي اتغير من التحديث اللي قبله","خطة بكرة","أسماء العمال"],a:1,why:"التحديث بيقول الفرق."},
+{q:"التغير الكلي لكل نوع معدة بيتحسب إزاي؟",o:["بالإيد","من مجموع سطور الدخول والخروج","بالتقدير","من التقرير القديم"],a:1,why:"الحساب من السطور."},
+{q:"بضاعة 1000 طن، إجمالي 750. المتبقي؟",o:["250","1750","750","1000"],a:0,why:"1000 − 750 = 250."},
+{q:"المتبقي طلع بالسالب. معناه؟",o:["عادي","فيه كمية زيادة أو الكمية الكلية غلط","الباخرة خلصت","لازم يتكتب بالسالب"],a:1,why:"السالب علامة على خطأ."},
+{q:"سطرين الإجمالي تحت التقرير؟",o:["تفريغ وشحن","نهاري وليلي","قلاب وجرار","يوم وشهر"],a:0,why:"إجمالي التفريغ وإجمالي الشحن."},
+{q:"إجمالي العمالة على الرصيف بيتحسب إزاي؟",o:["تقدير","مجموع عمال المقاولين","عدد المعدات × 2","من العقد"],a:1,why:"مجموع عمال المقاولين."},
+{q:"مفيش تغيير في فترة التحديث. تعمل إيه؟",o:["متبعتش","تكتب «بدون تغيير»","تبعت صفر","تبعت التحديث القديم"],a:1,why:"«بدون تغيير» بتقطع السؤال."},
+{q:"أول خطوة قبل أي شغل؟",o:["تقييم المخاطر","كتابة التقرير","عد العمال","تشغيل المعدة"],a:0,why:"تقييم المخاطر قبل الشغل."},
+{q:"الحمل المعلق. الوقوف تحته؟",o:["مسموح","ممنوع تماماً","مسموح لو سريع","مسموح للمشرف"],a:1,why:"خطر مباشر على الحياة."},
+{q:"حادثة كادت تحصل (near miss)؟",o:["متتسجلش","بتتبلغ زي الحادثة","بتتكتب بعد أسبوع","للزمايل بس"],a:1,why:"الإبلاغ بيمنع التكرار."},
+{q:"مصدر وحدة السلامة؟",o:["لوائح محلية مرتجلة","مبادئ عامة من ILO وIMO وISO 45001","كتالوج المعدات","كلام المقاولين"],a:1,why:"مبادئ عامة، وقواعد الشركة هي اللي تمشي."}
+];
+/* ===================== المحرك ===================== */
+var KEY_E = 'kemet_train_emp_v1', KEY_M = 'kemet_train_mgr_v1', KEY_P = 'kemet_train_pin_v1',
+    KEY_S = 'kemet_train_sync_v1', KEY_Q = 'kemet_train_queue_v1',
+    KEY_MK = 'kemet_train_mkey_v1';
+var E = null, M = {emps:{}}, V = {n:'gate'}, PIN = '1234';
+
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function toast(m){var t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove('on')},2100)}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(k,d){try{var s=localStorage.getItem(k);return s?JSON.parse(s):d}catch(e){return d}}
+function uid(){return 'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function nowISO(){return new Date().toISOString()}
+function fmtDate(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';
+  var p=function(n){return n<10?'0'+n:''+n};return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()}
+function fmtDT(iso){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';
+  var p=function(n){return n<10?'0'+n:''+n};return fmtDate(iso)+' · '+p(d.getHours())+':'+p(d.getMinutes())}
+
+/* ---------- الفهرس ---------- */
+var ALL = [];
+COURSE.weeks.forEach(function(w){ w.lessons.forEach(function(l){ ALL.push({w:w,l:l}) }) });
+var TOTAL = ALL.length;
+function idxOf(id){for(var i=0;i<ALL.length;i++)if(ALL[i].l.id===id)return i;return -1}
+
+/* ---------- التقدم ---------- */
+function resOf(id){return (E && E.results && E.results[id]) || null}
+function passed(id){var r=resOf(id);return !!(r && r.passed)}
+function weekStat(w){
+  var p=0,sc=0,n=0;
+  w.lessons.forEach(function(l){ var r=resOf(l.id); if(r){ if(r.passed)p++; sc+=r.best; n++ } });
+  return {p:p,t:w.lessons.length,avg:n?Math.round(sc/n):0,done:p===w.lessons.length};
+}
+function weekUnlocked(i){ if(i===0)return true; var prev=COURSE.weeks[i-1]; return weekStat(prev).done }
+function overall(){
+  var p=0,sc=0,n=0,wd=0;
+  ALL.forEach(function(x){var r=resOf(x.l.id); if(r){ if(r.passed)p++; sc+=r.best; n++ }});
+  COURSE.weeks.forEach(function(w){ if(weekStat(w).done) wd++ });
+  return {passed:p,total:TOTAL,avg:n?Math.round(sc/n):0,weeks:wd,weeksTotal:COURSE.weeks.length,
+    pct:Math.round(p*100/TOTAL), final:(E&&E.final)||null};
+}
+function nextLesson(){
+  for(var i=0;i<ALL.length;i++){ if(!passed(ALL[i].l.id)) return ALL[i] }
+  return null;
+}
+function verdict(o){
+  var fin = o.final ? o.final.best : 0, finPass = o.final && o.final.passed;
+  if(o.pct>=95 && o.avg>=80 && finPass) return {k:'g',t:'جاهز يكمل'};
+  if(o.pct>=95 && !finPass) return {k:'a',t:'مستني الامتحان'};
+  if(o.pct<40 || (o.avg>0 && o.avg<60)) return {k:'r',t:'متعثر'};
+  if(o.pct<80 || o.avg<75) return {k:'a',t:'يحتاج مراجعة'};
+  return {k:'g',t:'جاهز يكمل'};
+}
+
+/* ---------- حفظ ---------- */
+function saveE(){ if(!E)return; E.updated=nowISO(); store(KEY_E,E) }
+function saveM(){ store(KEY_M,M) }
+
+/* ---------- الهيدر ---------- */
+function head(sub,back,noWho){
+  return '<div class="top"><div class="wrap"><div class="row">'+
+    '<div class="co">'+esc(COURSE.org)+'<small>'+esc(sub||COURSE.title)+'</small></div>'+
+    '<div class="who">'+((E&&!noWho)?'<b>'+esc(E.name)+'</b>':'')+
+      (back?'<button class="iconbtn" onclick="'+back+'">رجوع</button>':'')+'</div>'+
+  '</div></div></div>';
+}
+
+/* ================= شاشة البداية ================= */
+function viewGate(){
+  var h='<div class="gate"><div class="logo"><div class="mk">K</div>'+
+    '<h1>نظام تدريب موظفي التشغيل</h1>'+
+    '<p>'+esc(COURSE.subtitle)+'</p></div>';
+  h+='<div class="card"><div class="field"><label>اكتب اسمك بالكامل</label>'+
+    '<input id="nm" placeholder="مثال: محمد أحمد" autocomplete="off"></div>'+
+    '<div class="field"><label>تاريخ بداية التدريب</label><input id="st" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div>'+
+    '<button class="btn" onclick="startEmp()">ابدأ / كمّل تدريبي</button>'+
+    '<div class="btnrow"><button class="btn ghost sm" onclick="viewMgrGate()">شاشة المدير</button>'+
+    '<button class="btn ghost sm" onclick="go(&#39;importmine&#39;)">استرجاع نتيجتي</button></div></div>';
+  if(E){ h+='<div class="card" style="margin-top:12px"><div style="font-size:13px;color:var(--mut)">فيه موظف محفوظ على الجهاز</div>'+
+    '<div style="font-weight:800;font-size:15px;margin-top:2px">'+esc(E.name)+'</div>'+
+    '<button class="btn teal sm" style="margin-top:9px" onclick="go(\'emp\')">افتح تدريبه</button></div>' }
+  h+='</div>';
+  return h;
+}
+function startEmp(){
+  var n=$('#nm').value.trim(), st=$('#st').value;
+  if(n.length<3){toast('اكتب الاسم بالكامل');return}
+  if(E && E.name!==n){
+    if(!confirm('الجهاز فيه تدريب باسم '+E.name+'. تفتح تدريب جديد باسم '+n+'؟ (تقدم '+E.name+' هيفضل محفوظ في كود التصدير بس)'))return;
+  }
+  if(!E || E.name!==n){ E={id:uid(),name:n,started:st||new Date().toISOString().slice(0,10),results:{},final:null,created:nowISO(),updated:nowISO()} }
+  else if(st){ E.started=st }
+  saveE(); V={n:'emp'}; render();
+}
+function viewImportMine(){
+  return '<div class="gate"><div class="logo"><div class="mk">K</div><h1>استرجاع نتيجتي</h1><p>رجّع تقدمك على جهاز جديد</p></div>'+
+   '<div class="card"><p style="font-size:13.5px;margin:0 0 10px">لو غيّرت الموبايل أو مسحت بيانات المتصفح، الصق الكود اللي صدّرته قبل كده وهيرجع تقدمك.</p>'+
+   '<textarea class="code" id="mycode" placeholder="الصق الكود هنا"></textarea>'+
+   '<div class="btnrow one"><button class="btn" onclick="restoreMine()">استرجاع</button></div>'+
+   '<div class="btnrow one"><button class="btn ghost sm" onclick="go(\'gate\')">رجوع</button></div></div></div>';
+}
+function restoreMine(){
+  var c=$('#mycode').value.trim();
+  var o=parseCode(c);
+  if(!o){toast('الكود مش مقروء');return}
+  E=o; saveE(); V={n:'emp'}; render(); toast('تم استرجاع نتيجتك');
+}
+
+/* ================= شاشة الموظف ================= */
+function viewEmp(){
+  var o=overall(), h=head();
+  h+='<div class="wrap">';
+  h+='<div class="hero"><h1>أهلاً '+esc(E.name.split(' ')[0])+'</h1>'+
+    '<p>'+esc(COURSE.subtitle)+' · بدأ في '+fmtDate(E.started)+'</p>'+
+    '<div class="ringwrap"><div class="ring" style="--p:'+o.pct+'"><b>'+o.pct+'%<span>خلصت</span></b></div>'+
+    '<div class="stats">'+
+      '<div class="stat"><i>دروس ناجحة</i><b>'+o.passed+' من '+o.total+'</b></div>'+
+      '<div class="stat"><i>متوسط الدرجات</i><b>'+(o.avg||0)+'%</b></div>'+
+      '<div class="stat"><i>أسابيع مكتملة</i><b>'+o.weeks+' من '+o.weeksTotal+'</b></div>'+
+      '<div class="stat"><i>الامتحان النهائي</i><b>'+(o.final?(o.final.best+'%'):'—')+'</b></div>'+
+    '</div></div></div>';
+  var nx=nextLesson();
+  if(nx){
+    var why = weekUnlocked(COURSE.weeks.indexOf(nx.w)) ? 'الدرس الجاي' : '';
+    h+='<div class="card" style="margin-top:12px;display:flex;gap:11px;align-items:center">'+
+      '<div style="flex:1"><div style="font-size:11.5px;color:var(--mut);font-weight:700">'+why+' · أسبوع '+nx.w.n+'</div>'+
+      '<div style="font-weight:800;font-size:15px;margin-top:2px">'+esc(nx.l.t)+'</div></div>'+
+      '<button class="btn teal sm" style="width:auto;padding:10px 16px" onclick="openLesson(\''+nx.l.id+'\')">ابدأ</button></div>';
+  } else {
+    var fin=o.final;
+    h+='<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:4px">خلصت كل الدروس</div>'+
+      '<div style="font-size:13px;color:var(--mut)">'+(fin&&fin.passed?'الامتحان النهائي عدّى بدرجة '+fin.best+'%':'دلوقتي الامتحان النهائي')+'</div>'+
+      '<button class="btn '+(fin&&fin.passed?'ghost':'teal')+' sm" style="margin-top:9px" onclick="startFinal()">'+(fin?'إعادة الامتحان النهائي':'ابدأ الامتحان النهائي')+'</button></div>';
+  }
+  h+='<div class="sec-title">المنهج — 8 أسابيع</div>';
+  COURSE.weeks.forEach(function(w,i){
+    var st=weekStat(w), un=weekUnlocked(i);
+    h+='<details class="week '+(st.done?'done':'')+(un?'':' locked')+'">'+
+      '<summary onclick="'+(un?'':'return false')+'">'+
+        '<div class="wbadge">'+(st.done?'✓':w.n)+'</div>'+
+        '<div class="wt"><b>أسبوع '+w.n+' — '+esc(w.t)+'</b>'+
+          '<i>'+st.p+' من '+st.t+' دروس'+(st.avg?' · متوسط '+st.avg+'%':'')+'</i>'+
+          '<div class="wprog"><i style="width:'+Math.round(st.p*100/st.t)+'%"></i></div></div>'+
+        (un?'<span class="warrow">▾</span>':'<span class="pill lk">مقفول</span>')+
+      '</summary><div class="lessonlist">';
+    if(!un) h+='<div style="font-size:12.5px;color:var(--mut);padding:4px 6px 8px">يتفتح بعد ما تخلص دروس أسبوع '+(w.n-1)+' كلها.</div>';
+    w.lessons.forEach(function(l,k){
+      var r=resOf(l.id), cls=r?(r.passed?'ok':'no'):'', pill=r?(r.passed?'<span class="pill ok">'+r.best+'%</span>':'<span class="pill no">'+r.best+'%</span>'):'<span class="pill new">جديد</span>';
+      h+='<div class="lrow '+(un?cls:'lk')+'" onclick="openLesson(\''+l.id+'\')">'+
+        '<div class="lnum">'+(r&&r.passed?'✓':(k+1))+'</div>'+
+        '<div class="lt"><b>'+esc(l.t)+'</b><i>'+l.m+' دقايق · كويز '+l.q.length+' أسئلة'+(r?' · محاولات '+r.attempts:'')+'</i></div>'+
+        pill+'</div>';
+    });
+    h+='</div></details>';
+  });
+  h+='<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:3px">نتيجتي</div>'+
+    '<div style="font-size:12.5px;color:var(--mut);margin-bottom:9px">نتايجك بتروح للشيت لوحدها. لو الموبايل مش على النت، هتتبعت أول ما يشبك. الكود للاحتياطي أو لو غيّرت الموبايل.</div>'+
+    '<div style="margin-bottom:9px">'+syncBadge()+'</div>'+
+    '<div class="btnrow"><button class="btn sm" onclick="viewExport()">تصدير نتيجتي (احتياطي)</button>'+
+    '<button class="btn ghost sm" onclick="go(\'gate\')">تغيير الاسم</button></div></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+
+/* ================= الدرس ================= */
+function openLesson(id){
+  var i=idxOf(id); if(i<0)return;
+  var w=ALL[i].w, l=ALL[i].l;
+  if(!weekUnlocked(COURSE.weeks.indexOf(w))){ toast('الأسبوع ده مقفول لحد ما تخلص اللي قبله'); return }
+  V={n:'lesson',id:id};
+  window.scrollTo(0,0); render();
+}
+function viewLesson(){
+  var i=idxOf(V.id), w=ALL[i].w, l=ALL[i].l, r=resOf(l.id);
+  var h=head('أسبوع '+w.n+' · '+w.t,'go(\'emp\')');
+  h+='<div class="lhead"><div class="wrap"><div class="k">أسبوع '+w.n+' — '+esc(w.t)+' · درس '+(i+1)+' من '+TOTAL+'</div>'+
+    '<h2>'+esc(l.t)+'</h2></div></div><div class="wrap">';
+  h+='<div class="lesson">'+l.b+'</div>';
+  h+='<div class="card" style="margin-top:12px">'+
+    (r?'<div style="font-size:12.5px;color:var(--mut);margin-bottom:8px">أفضل درجة <b style="color:var(--ink)">'+r.best+'%</b> · محاولات '+r.attempts+'</div>':'')+
+    '<button class="btn teal" onclick="startQuiz(\''+l.id+'\')">'+(r?'إعادة الكويز ('+l.q.length+' أسئلة)':'ابدأ الكويز ('+l.q.length+' أسئلة)')+'</button>'+
+    '<div class="btnrow one"><button class="btn ghost sm" onclick="go(\'emp\')">رجوع للمنهج</button></div></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+/* ================= الكويز ================= */
+var Q = null;
+function shuffle(a){var x=a.slice();for(var i=x.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=x[i];x[i]=x[j];x[j]=t}return x}
+function prep(item){
+  var opts=item.o.map(function(t,k){return {t:t,ok:k===item.a}});
+  opts=shuffle(opts);
+  return {q:item.q,o:opts.map(function(x){return x.t}),a:opts.findIndex(function(x){return x.ok}),why:item.why};
+}
+function startQuiz(id){
+  var i=idxOf(id), l=ALL[i].l;
+  Q={mode:'lesson',id:id,title:l.t,items:shuffle(l.q).map(prep),cur:0,sel:null,ans:[]};
+  V={n:'quiz'}; window.scrollTo(0,0); render();
+}
+function startFinal(){
+  var o=overall();
+  if(o.passed<TOTAL){ toast('الامتحان النهائي بعد ما تخلص كل الدروس'); return }
+  Q={mode:'final',id:'final',title:'الامتحان النهائي',items:shuffle(FINAL).slice(0,20).map(prep),cur:0,sel:null,ans:[]};
+  V={n:'quiz'}; window.scrollTo(0,0); render();
+}
+function pick(k){ Q.sel=k; render() }
+function nextQ(){
+  if(Q.sel==null){toast('اختار إجابة');return}
+  Q.ans[Q.cur]=Q.sel;
+  if(Q.cur < Q.items.length-1){ Q.cur++; Q.sel=null; render() }
+  else finishQuiz();
+}
+function finishQuiz(){
+  var right=0, wrong=[];
+  Q.items.forEach(function(it,k){ if(Q.ans[k]===it.a) right++; else wrong.push({it:it,sel:Q.ans[k]}) });
+  var score=Math.round(right*100/Q.items.length);
+  var need = Q.mode==='final'?75:COURSE.pass;
+  var ok = score>=need;
+  Q.score=score; Q.right=right; Q.wrong=wrong; Q.ok=ok; Q.need=need;
+  if(Q.mode==='lesson'){
+    var r=resOf(Q.id)||{best:0,attempts:0,passed:false};
+    r.attempts++; r.best=Math.max(r.best,score); r.last=score; r.lastAt=nowISO();
+    if(ok){ r.passed=true; if(!r.firstPass)r.firstPass=nowISO() }
+    E.results[Q.id]=r; saveE();
+  } else {
+    var f=E.final||{best:0,attempts:0,passed:false};
+    f.attempts++; f.best=Math.max(f.best,score); f.last=score; f.lastAt=nowISO();
+    if(ok) f.passed=true;
+    E.final=f; saveE();
+  }
+  pushResult();
+  V={n:'qres'}; window.scrollTo(0,0); render();
+}
+function viewQuiz(){
+  var it=Q.items[Q.cur], n=Q.items.length;
+  var h=head(Q.mode==='final'?'الامتحان النهائي':('كويز · '+Q.title),'quitQuiz()');
+  h+='<div class="qbar"><div class="wrap"><div class="in"><span>سؤال '+(Q.cur+1)+' من '+n+'</span><b>'+Math.round((Q.cur)*100/n)+'% خلصت</b></div>'+
+    '<div class="qprog"><i style="width:'+Math.round((Q.cur)*100/n)+'%"></i></div></div></div>';
+  h+='<div class="wrap"><div class="qcard"><div class="qtext">'+esc(it.q)+'</div>';
+  it.o.forEach(function(t,k){
+    h+='<div class="opt '+(Q.sel===k?'sel':'')+'" onclick="pick('+k+')">'+
+      '<div class="mark">'+(Q.sel===k?'●':'')+'</div><div>'+esc(t)+'</div></div>';
+  });
+  h+='<button class="btn" style="margin-top:8px" onclick="nextQ()">'+(Q.cur===n-1?'تسليم الكويز':'السؤال اللي بعده')+'</button>';
+  h+='<div class="btnrow one"><button class="btn ghost sm" onclick="quitQuiz()">خروج من غير تسليم</button></div></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+function quitQuiz(){ if(confirm('تخرج من الكويز من غير ما تتسجل نتيجتك؟')){ V={n:Q.mode==='final'?'emp':'lesson',id:Q.id}; Q=null; render() } }
+function viewQres(){
+  var h=head(Q.ok?'نتيجة ناجحة':'نتيجة غير ناجحة','go(\'emp\')');
+  h+='<div class="wrap"><div class="res '+(Q.ok?'pass':'fail')+'">'+
+    '<div class="big">'+Q.score+'%</div><div class="lbl">'+Q.right+' صح من '+Q.items.length+'</div>'+
+    '<h2>'+(Q.ok?'عدّيت':'محتاج محاولة تانية')+'</h2>'+
+    '<p>النجاح '+Q.need+'% أو أكتر</p></div>';
+  if(Q.wrong.length){
+    h+='<div class="sec-title">الأخطاء — ' + Q.wrong.length + '</div>';
+    Q.wrong.forEach(function(x){
+      h+='<div class="card" style="margin-bottom:9px"><div style="font-weight:800;font-size:14px;margin-bottom:6px">'+esc(x.it.q)+'</div>'+
+        '<div style="font-size:13px;color:var(--red);margin-bottom:3px">إجابتك: '+esc(x.sel!=null?x.it.o[x.sel]:'—')+'</div>'+
+        '<div style="font-size:13px;color:var(--grn);font-weight:700">الصح: '+esc(x.it.o[x.it.a])+'</div>'+
+        '<div style="font-size:12.5px;color:var(--mut);margin-top:5px;line-height:1.65">'+esc(x.it.why)+'</div></div>';
+    });
+  }
+  h+='<div class="btnrow">';
+  if(Q.mode==='lesson'){
+    h+='<button class="btn teal" onclick="startQuiz(\''+Q.id+'\')">محاولة تانية</button>'+
+       '<button class="btn ghost" onclick="openLesson(\''+Q.id+'\')">راجع الدرس</button>';
+  } else {
+    h+='<button class="btn teal" onclick="startFinal()">إعادة الامتحان</button>'+
+       '<button class="btn ghost" onclick="go(\'emp\')">المنهج</button>';
+  }
+  h+='</div><div class="btnrow one"><button class="btn" onclick="go(\'emp\')">رجوع للرئيسية</button></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+
+/* ================= تصدير / كود ================= */
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function unb64(s){return decodeURIComponent(escape(atob(s)))}
+function expObj(){
+  return {v:1,k:'kemet-train',id:E.id,name:E.name,started:E.started,updated:nowISO(),
+    results:E.results||{},final:E.final||null};
+}
+function expCode(){ return 'KT1.'+b64(JSON.stringify(expObj())) }
+function parseCode(c){
+  c=String(c||'').trim().replace(/\s+/g,'');
+  if(c.indexOf('KT1.')===0) c=c.slice(4);
+  try{ var o=JSON.parse(unb64(c)); if(o && o.k==='kemet-train' && o.name) return o }catch(e){}
+  return null;
+}
+function dl(name,text,mime){
+  var b=new Blob([text],{type:(mime||'text/plain')+';charset=utf-8'});
+  var u=URL.createObjectURL(b), a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(u);a.remove()},400);
+}
+function viewExport(){
+  var code=expCode();
+  var h=head('تصدير نتيجتي','go(\'emp\')');
+  h+='<div class="wrap"><div class="card"><div style="font-weight:800;margin-bottom:4px">1. ابعت للمدير</div>'+
+   '<p style="font-size:13px;color:var(--mut);margin:0 0 9px">انسخ الكود ده وابعته للمدير على واتساب، أو نزّل الملف وابعته.</p>'+
+   '<textarea class="code" id="cd" readonly>'+code+'</textarea>'+
+   '<div class="btnrow"><button class="btn sm" onclick="copyCode()">نسخ الكود</button>'+
+   '<button class="btn ghost sm" onclick="dlFile()">تنزيل ملف</button></div></div>'+
+   '<div class="card"><div style="font-weight:800;margin-bottom:4px">2. احتفظ بيه لنفسك</div>'+
+   '<p style="font-size:13px;color:var(--mut);margin:0">الكود فيه كل درجاتك. لو غيّرت الموبايل، الصقه في «استرجاع نتيجتي» وهيرجع تقدمك.</p></div>'+
+   '<div class="card"><div style="font-weight:800;margin-bottom:6px">ملخص اللي بيتبعت</div>'+
+   '<table class="tb"><tr><th>دروس ناجحة</th><td class="n">'+overall().passed+' / '+TOTAL+'</td></tr>'+
+   '<tr><th>متوسط الدرجات</th><td class="n">'+(overall().avg||0)+'%</td></tr>'+
+   '<tr><th>الامتحان النهائي</th><td class="n">'+(E.final?E.final.best+'%':'—')+'</td></tr></table></div>'+
+   '<div class="btnrow one"><button class="btn ghost sm" onclick="go(\'emp\')">رجوع</button></div>'+
+   '<div class="footspace"></div></div>';
+  return h;
+}
+function copyCode(){
+  var t=$('#cd'); t.select(); t.setSelectionRange(0,999999);
+  try{ document.execCommand('copy'); toast('اتنسخ') }catch(e){ toast('انسخه بإيدك') }
+  if(navigator.clipboard) navigator.clipboard.writeText(t.value).catch(function(){});
+}
+function dlFile(){ dl('kemet-'+E.name.replace(/\s+/g,'-')+'.json',JSON.stringify(expObj(),null,1),'application/json') }
+
+/* ================= المدير ================= */
+function viewMgrGate(){
+  V={n:'mgate'}; render();
+}
+function viewMgate(){
+  var h='<div class="gate"><div class="logo"><div class="mk">K</div><h1>شاشة المدير</h1><p>كل الموظفين ونتايجهم</p></div>'+
+   '<div class="card"><div class="field"><label>رقم الدخول</label><input id="pin" type="password" inputmode="numeric" placeholder="••••"></div>'+
+   '<button class="btn" onclick="tryPin()">دخول</button>'+
+   '<div style="font-size:11.5px;color:var(--mut);margin-top:9px;text-align:center">الرقم الافتراضي 1234 — يتغير من إعدادات الشاشة</div>'+
+   '<div class="btnrow one" style="margin-top:9px"><button class="btn ghost sm" onclick="go(\'gate\')">رجوع</button></div></div></div>';
+  return h;
+}
+function tryPin(){
+  var p=$('#pin').value.trim();
+  if(p!==PIN){ toast('الرقم غلط'); return }
+  V={n:'mgr'}; render(); pullAll();
+}
+function mgrList(){ return Object.keys(M.emps).map(function(k){return M.emps[k]}).sort(function(a,b){return (b.updated||'').localeCompare(a.updated||'')}) }
+function summaryOf(e){
+  var p=0,sc=0,n=0,wd=0;
+  ALL.forEach(function(x){var r=e.results&&e.results[x.l.id]; if(r){ if(r.passed)p++; sc+=r.best; n++ }});
+  COURSE.weeks.forEach(function(w){
+    var all=w.lessons.every(function(l){return e.results&&e.results[l.id]&&e.results[l.id].passed});
+    if(all)wd++;
+  });
+  var o={passed:p,total:TOTAL,avg:n?Math.round(sc/n):0,weeks:wd,weeksTotal:COURSE.weeks.length,
+    pct:Math.round(p*100/TOTAL),final:e.final||null};
+  o.v=verdict(o); return o;
+}
+function viewMgr(){
+  var L=mgrList(), tot=L.length, g=0,a=0,r=0,sp=0;
+  L.forEach(function(e){var s=summaryOf(e);sp+=s.pct;if(s.v.k==='g')g++;else if(s.v.k==='a')a++;else r++});
+  var h=head('شاشة المدير','go(\'gate\')',true);
+  h+='<div class="wrap wide">';
+  h+='<div class="mgrid">'+
+    '<div class="mstat"><i>موظفين</i><b>'+tot+'</b></div>'+
+    '<div class="mstat"><i>جاهز يكمل</i><b style="color:var(--grn)">'+g+'</b></div>'+
+    '<div class="mstat"><i>يحتاج مراجعة</i><b style="color:var(--amber)">'+a+'</b></div>'+
+    '<div class="mstat"><i>متعثر</i><b style="color:var(--red)">'+r+'</b></div></div>';
+  h+='<div class="card" style="margin-top:11px;display:flex;align-items:center;gap:9px;justify-content:space-between">'+
+    '<div><div style="font-weight:800;font-size:13.5px">شيت جوجل</div>'+
+    '<div style="font-size:11.5px;color:var(--mut)">'+(LASTSYNC.at?('آخر تحديث <span dir="ltr">'+fmtDT(LASTSYNC.at)+'</span>'):'لسه ما اتزامنش')+'</div></div>'+
+    '<div style="display:flex;gap:6px;align-items:center">'+syncBadge()+
+    '<button class="btn ghost sm" style="width:auto;padding:8px 12px" onclick="pullAll()">تحديث</button></div></div>';
+  if(!MKEY) h+='<div class="box warn" style="margin-top:10px"><b>مفتاح المدير مش مسجل</b>'+
+    'افتح «إعدادات الشيت» واكتب مفتاح المدير مرة واحدة على الجهاز ده، وإلا القايمة مش هتتقري من الشيت.</div>';
+  h+='<div class="btnrow" style="margin-top:11px"><button class="btn sm" onclick="pullAll()">تحديث من الشيت</button>'+
+    '<button class="btn ghost sm" onclick="go(\'mimp\')">إضافة يدوية</button></div>';
+  h+='<div class="btnrow one" style="margin-top:8px"><button class="btn ghost sm" onclick="dlCsv()">تصدير Excel/CSV</button></div>';
+  h+='<div class="btnrow one" style="margin-top:8px"><button class="btn ghost sm" onclick="go(\'msync\')">إعدادات الاتصال بالشيت</button></div>';
+  h+='<div class="btnrow hide"><button class="btn sm" onclick="go(\'mimp\')">إضافة نتايج موظفين</button>'+
+    '<button class="btn ghost sm" onclick="dlCsv()">تصدير Excel/CSV</button></div>';
+  if(!L.length){
+    h+='<div class="tablewrap"><div class="empty"><div class="ic">👥</div>مفيش موظفين على الشيت لسه.<br>'+
+      'كل موظف يفتح النظام ويعمل دروسه، ونتيجته بتروح على الشيت لوحدها.<br>اضغط «تحديث من الشيت» بعد ما يبدأوا.</div></div>';
+  } else {
+    h+='<div class="tablewrap"><table class="mt"><tr><th>الموظف</th><th>التقدم</th><th>الدروس</th><th>المتوسط</th><th>الأسابيع</th><th>النهائي</th><th>آخر نشاط</th><th>التقييم</th></tr>';
+    L.forEach(function(e){
+      var s=summaryOf(e);
+      h+='<tr class="click" onclick="openEmp(\''+e.id+'\')">'+
+        '<td class="nm"><b>'+esc(e.name)+'</b><i>بدأ '+fmtDate(e.started)+'</i></td>'+
+        '<td><div class="bar"><i style="width:'+s.pct+'%"></i></div><div style="font-size:11px;color:var(--mut);margin-top:2px">'+s.pct+'%</div></td>'+
+        '<td class="n">'+s.passed+' من '+s.total+'</td>'+
+        '<td class="n">'+(s.avg||0)+'%</td>'+
+        '<td class="n">'+s.weeks+' من '+s.weeksTotal+'</td>'+
+        '<td class="n">'+(s.final?s.final.best+'%':'—')+'</td>'+
+        '<td style="font-size:11.5px;color:var(--mut);white-space:nowrap">'+fmtDT(e.updated)+'</td>'+
+        '<td><span class="tag '+s.v.k+'">'+s.v.t+'</span></td></tr>';
+    });
+    h+='</table></div>';
+  }
+  h+='<div class="card" style="margin-top:12px"><div style="font-weight:800;margin-bottom:6px">قواعد القرار</div>'+
+   '<table class="tb"><tr><th>التقييم</th><th>المعنى</th></tr>'+
+   '<tr><td><span class="tag g">جاهز يكمل</span></td><td>خلص 95% من الدروس على الأقل، متوسطه 80%+، ونجح في الامتحان النهائي</td></tr>'+
+   '<tr><td><span class="tag a">يحتاج مراجعة</span></td><td>التقدم أقل من 80% أو المتوسط أقل من 75%</td></tr>'+
+   '<tr><td><span class="tag r">متعثر</span></td><td>التقدم أقل من 40% أو المتوسط أقل من 60%</td></tr></table>'+
+   '<div style="font-size:12px;color:var(--mut);margin-top:6px">القرار النهائي بيدك إنت — الأرقام دي بس بتوريك فين كل واحد.</div></div>';
+  h+='<div class="btnrow" style="margin-top:11px"><button class="btn ghost sm" onclick="go(\'gate\')">خروج من شاشة المدير</button>'+
+    '<button class="btn ghost sm" onclick="changePin()">تغيير رقم الدخول</button></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+function changePin(){
+  var p=prompt('رقم دخول جديد (4 أرقام على الأقل):',PIN);
+  if(p===null)return;
+  p=p.trim(); if(p.length<4){toast('الرقم قصير');return}
+  PIN=p; store(KEY_P,PIN); toast('اتغير');
+}
+function openEmp(id){ V={n:'memp',id:id}; window.scrollTo(0,0); render() }
+function viewMemp(){
+  var e=M.emps[V.id]; if(!e){ V={n:'mgr'}; return viewMgr() }
+  var s=summaryOf(e);
+  var h=head('ملف الموظف','go(\'mgr\')',true);
+  h+='<div class="wrap wide"><div class="card" style="margin-top:12px">'+
+    '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">'+
+    '<div><div style="font-size:19px;font-weight:800">'+esc(e.name)+'</div>'+
+    '<div style="font-size:12px;color:var(--mut)">بدأ '+fmtDate(e.started)+' · آخر نشاط '+fmtDT(e.updated)+'</div></div>'+
+    '<span class="tag '+s.v.k+'">'+s.v.t+'</span></div>'+
+    '<div class="mgrid" style="margin-top:11px">'+
+    '<div class="mstat"><i>نسبة الإنجاز</i><b>'+s.pct+'%</b></div>'+
+    '<div class="mstat"><i>دروس ناجحة</i><b>'+s.passed+'<small> من '+s.total+'</small></b></div>'+
+    '<div class="mstat"><i>متوسط الدرجات</i><b>'+(s.avg||0)+'%</b></div>'+
+    '<div class="mstat"><i>الامتحان النهائي</i><b>'+(s.final?s.final.best+'%':'—')+'</b></div></div></div>';
+  h+='<div class="sec-title">الأسابيع</div><div class="card">';
+  COURSE.weeks.forEach(function(w){
+    var st={p:0,t:w.lessons.length};
+    w.lessons.forEach(function(l){var r=e.results&&e.results[l.id]; if(r&&r.passed)st.p++});
+    var cls=st.p===st.t?'g':(st.p?'a':'');
+    h+='<div style="display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid #eef2f5">'+
+      '<div style="flex:1;font-size:13.5px">أسبوع '+w.n+' — '+esc(w.t)+'</div>'+
+      '<span class="tag '+(cls||'n')+'">'+st.p+' من '+st.t+'</span></div>';
+  });
+  h+='</div>';
+  h+='<div class="sec-title">تفاصيل الدروس</div><div class="tablewrap"><table class="mt"><tr><th>الدرس</th><th>الأسبوع</th><th>أفضل درجة</th><th>محاولات</th><th>الحالة</th></tr>';
+  ALL.forEach(function(x){
+    var r=e.results&&e.results[x.l.id];
+    h+='<tr><td>'+esc(x.l.t)+'</td><td class="n">'+x.w.n+'</td>'+
+      '<td class="n">'+(r?r.best+'%':'—')+'</td><td class="n">'+(r?r.attempts:0)+'</td>'+
+      '<td>'+(r&&r.passed?'<span class="tag g">ناجح</span>':(r?'<span class="tag r">لم ينجح</span>':'<span class="tag n">لم يبدأ</span>'))+'</td></tr>';
+  });
+  h+='</table></div>';
+  h+='<div class="btnrow" style="margin-top:12px"><button class="btn ghost sm" onclick="delEmp(\''+e.id+'\')">حذف من الشاشة</button>'+
+    '<button class="btn ghost sm" onclick="go(\'mgr\')">رجوع</button></div>';
+  h+='<div class="footspace"></div></div>';
+  return h;
+}
+function delEmp(id){
+  if(!confirm('تحذف الموظف ده من شاشة المدير؟ (ده مش بيمسح تقدمه على موبايله)'))return;
+  delete M.emps[id]; saveM(); V={n:'mgr'}; render();
+}
+
+/* ---------- إضافة نتايج ---------- */
+function viewMimp(){
+  var h=head('إضافة نتايج موظفين','go(\'mgr\')',true);
+  h+='<div class="wrap wide"><div class="card" style="margin-top:12px">'+
+   '<div style="font-weight:800;margin-bottom:4px">الصق كود أو أكتر</div>'+
+   '<p style="font-size:13px;color:var(--mut);margin:0 0 9px">كل موظف بيبعتلك كود بيبدأ بـ KT1. الصق الأكواد كلها هنا، كل كود في سطر.</p>'+
+   '<textarea class="code" id="mcode" placeholder="KT1.eyJ2IjoxLCJrIjoia2VtZXQtdHJhaW4i..." style="min-height:150px"></textarea>'+
+   '<div class="btnrow"><button class="btn" onclick="doImport()">إضافة</button>'+
+   '<button class="btn ghost" onclick="pickFile()">من ملف</button></div>'+
+   '<input type="file" id="mfile" accept=".json,.txt" class="hide" onchange="fromFile(event)">'+
+   '<div style="font-size:11.5px;color:var(--mut);margin-top:9px">الموظف بيلاقي الكود في «تصدير نتيجتي» جوه النظام.</div></div>'+
+   '<div class="btnrow one" style="margin-top:11px"><button class="btn ghost sm" onclick="go(\'mgr\')">رجوع</button></div></div>';
+  return h;
+}
+function pickFile(){ $('#mfile').click() }
+function fromFile(ev){
+  var f=ev.target.files[0]; if(!f)return;
+  var rd=new FileReader();
+  rd.onload=function(){ $('#mcode').value=String(rd.result||'').slice(0,200000); toast('الملف اتقرأ، اضغط إضافة') };
+  rd.readAsText(f);
+}
+function doImport(){
+  var raw=$('#mcode').value||'';
+  var parts=raw.split(/\s+/).filter(function(x){return x.indexOf('KT1.')===0 || x.length>40});
+  var ok=0,bad=0;
+  parts.forEach(function(p){
+    var o=parseCode(p);
+    if(!o){bad++;return}
+    var cur=M.emps[o.id];
+    if(!cur || (o.updated||'')>(cur.updated||'')) M.emps[o.id]=o;
+    ok++;
+  });
+  if(!ok && raw.trim()){
+    var single=parseCode(raw.trim());
+    if(single){ var c2=M.emps[single.id]; if(!c2||(single.updated||'')>(c2.updated||''))M.emps[single.id]=single; ok=1 }
+  }
+  saveM();
+  if(ok){ toast('اتضاف '+ok+(bad?' · '+bad+' كود مش مقروء':'')); V={n:'mgr'}; render() }
+  else toast('مفيش كود صالح');
+}
+function dlCsv(){
+  var L=mgrList(); if(!L.length){toast('مفيش موظفين');return}
+  var head1=['الاسم','بداية التدريب','دروس ناجحة','الإجمالي','نسبة الإنجاز %','متوسط الدرجات %','أسابيع مكتملة','الامتحان النهائي %','آخر نشاط','التقييم'];
+  var rows=[head1];
+  L.forEach(function(e){
+    var s=summaryOf(e);
+    rows.push([e.name,e.started||'',s.passed,s.total,s.pct,s.avg,s.weeks+'/'+s.weeksTotal,(s.final?s.final.best:''),fmtDT(e.updated),s.v.t]);
+  });
+  var csv='\ufeff'+rows.map(function(r){return r.map(function(c){return '"'+String(c==null?'':c).replace(/"/g,'""')+'"'}).join(',')}).join('\r\n');
+  dl('kemet-training-'+new Date().toISOString().slice(0,10)+'.csv',csv,'text/csv');
+}
+
+
+/* ================= المزامنة مع شيت جوجل ================= */
+var SYNC = { url:'', key:'wa515a2f6264ee0ea8ec6' };
+var LASTSYNC = { at:null, ok:null, msg:'' };
+var MKEY = (function(){ try{ return String(localStorage.getItem(KEY_MK)||'') }catch(e){ return '' } })();
+(function(){
+  try{ if(window.KT_SYNC){ if(window.KT_SYNC.url)SYNC.url=String(window.KT_SYNC.url).trim();
+                           if(window.KT_SYNC.key)SYNC.key=String(window.KT_SYNC.key).trim() } }catch(e){}
+  var c=load(KEY_S,null); if(c){ if(c.url)SYNC.url=c.url; if(c.key)SYNC.key=c.key }
+})();
+function syncOn(){ return typeof fetch==='function' && SYNC.url.indexOf('https://')===0 && SYNC.key.length>0 }
+function saveSyncCfg(u,k){ SYNC.url=String(u||'').trim(); SYNC.key=String(k||'').trim(); store(KEY_S,SYNC) }
+function recOf(){
+  var o=overall(), v=verdict(o);
+  return { v:1, k:'kemet-train', id:E.id, name:E.name, started:E.started, updated:nowISO(),
+    results:E.results||{}, final:E.final||null,
+    summary:{ passed:o.passed, total:o.total, pct:o.pct, avg:o.avg, weeks:o.weeks,
+      weeksTotal:o.weeksTotal, final:o.final?o.final.best:null, verdict:v.t } };
+}
+function syncPost(payload){
+  return fetch(SYNC.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},
+    body:JSON.stringify(payload),redirect:'follow'}).then(function(r){ return r.json() });
+}
+function qAdd(b){ var q=load(KEY_Q,[]); q=q.filter(function(x){return !x.emp || x.emp.id!==b.emp.id}); q.push(b); if(q.length>60)q=q.slice(-60); store(KEY_Q,q) }
+function qLen(){ return load(KEY_Q,[]).length }
+function qFlush(){
+  var q=load(KEY_Q,[]); if(!q.length || !syncOn()) return;
+  var one=q.shift(); store(KEY_Q,q);
+  syncPost(one).then(function(j){ if(j&&j.ok){ qFlush() } else { store(KEY_Q,q.concat([one])) } })
+    .catch(function(){ store(KEY_Q,q.concat([one])) });
+}
+function pushResult(){
+  if(!E) return;
+  var body={ key:SYNC.key, app:'kemet-training', action:'trainSync', emp:recOf() };
+  if(!syncOn()){ qAdd(body); return }
+  syncPost(body).then(function(j){
+    if(j && j.ok){ LASTSYNC={at:nowISO(),ok:true,msg:'متزامن'}; qFlush() }
+    else { qAdd(body); LASTSYNC={at:nowISO(),ok:false,msg:(j&&j.error)||'مرفوض'} }
+    if(V.n==='emp'||V.n==='mgr') render();
+  }).catch(function(){
+    qAdd(body); LASTSYNC={at:nowISO(),ok:false,msg:'مفيش نت'};
+    if(V.n==='emp') render();
+  });
+}
+function pullAll(){
+  if(!syncOn()){ LASTSYNC={at:nowISO(),ok:false,msg:'الشيت مش متوصل'}; if(V.n==='mgr')render(); return }
+  if(!MKEY){ LASTSYNC={at:nowISO(),ok:false,msg:'مفتاح المدير مش مسجل على الجهاز ده'}; if(V.n==='mgr')render(); return }
+  syncPost({key:MKEY,app:'kemet-training',action:'trainList'}).then(function(j){
+    if(j && j.ok && j.emps){
+      j.emps.forEach(function(e){
+        if(!e || !e.id) return;
+        var c=M.emps[e.id];
+        if(!c || (e.updated||'')>(c.updated||'')) M.emps[e.id]=e;
+      });
+      saveM(); LASTSYNC={at:nowISO(),ok:true,msg:j.emps.length+' موظف على الشيت'};
+    } else LASTSYNC={at:nowISO(),ok:false,msg:(j&&j.error==='manager key required'?'مفتاح المدير غلط أو مش متسجل':((j&&j.error)||'مرفوض'))};
+    if(V.n==='mgr'||V.n==='memp') render();
+  }).catch(function(){ LASTSYNC={at:nowISO(),ok:false,msg:'مفيش نت'}; if(V.n==='mgr')render() });
+}
+function syncBadge(){
+  var q=qLen();
+  if(!syncOn()) return '<span class="tag a">الشيت مش متوصل</span>';
+  if(q) return '<span class="tag a">'+q+' مستنية النت</span>';
+  if(LASTSYNC.ok===false) return '<span class="tag r">آخر محاولة فشلت</span>';
+  return '<span class="tag g">متزامن مع الشيت</span>';
+}
+
+
+function viewMsync(){
+  var h=head('إعدادات الشيت','go(\'mgr\')',true);
+  h+='<div class="wrap wide"><div class="card" style="margin-top:12px">'+
+   '<div style="font-weight:800;margin-bottom:4px">حالة الاتصال</div>'+
+   '<div style="margin-bottom:9px">'+syncBadge()+'</div>'+
+   '<div style="font-size:12.5px;color:var(--mut);margin-bottom:11px">'+
+   (LASTSYNC.at?('آخر محاولة <span dir="ltr">'+fmtDT(LASTSYNC.at)+'</span> — '+(LASTSYNC.msg||'')):'لسه ما حصلتش مزامنة')+'</div>'+
+   '<div class="field"><label>رابط الـApps Script (ينتهي بـ /exec)</label>'+
+   '<input id="surl" dir="ltr" value="'+esc(SYNC.url)+'"></div>'+
+   '<div class="field"><label>مفتاح الموظفين (بيتبعت مع كل نتيجة)</label>'+
+   '<input id="skey" dir="ltr" value="'+esc(SYNC.key)+'"></div>'+
+   '<div class="field"><label>مفتاح المدير — على الجهاز ده بس</label>'+
+   '<input id="mkey" type="password" dir="ltr" placeholder="mgr-..." value="'+esc(MKEY)+'"></div>'+
+   '<div class="btnrow"><button class="btn sm" onclick="saveSyncForm()">حفظ</button>'+
+   '<button class="btn ghost sm" onclick="testSync()">اختبار الاتصال</button></div>'+
+   '<div class="box warn" style="margin-top:10px"><b>مفتاح المدير هو الحاجة الوحيدة اللي بتحمي قايمة الموظفين</b>'+
+   'مفتاح الموظفين موجود جوه ملفات النظام اللي بتتوزع، فأي حد يفتح صفحة النظام يقدر يبعت نتيجة. '+
+   'أما قراءة الأسماء والدرجات فمحتاجة مفتاح المدير، وهو مش موجود في أي ملف — إنت بس اللي معاك. '+
+   'متكتبهوش في kt-config.js ولا تبعته لحد. لو حسيت إنه اتكشف، غيّره في السكربت وفي الخانة دي.</div>'+
+   '</div>';
+  h+='<div class="card"><div style="font-weight:800;margin-bottom:7px">خطوات التشغيل (مرة واحدة)</div>'+
+   '<div style="font-size:13px;line-height:2">'+
+   '<b>1.</b> شيت جوجل جديد ثم Extensions ثم Apps Script ثم امسح اللي موجود والصق ملف <b>apps-script-training.gs</b> كله ثم Save.<br>'+
+   '<b>2.</b> Deploy ثم New deployment ثم Web app ثم Execute as: <b>Me</b> ثم Who has access: <b>Anyone</b> ثم Deploy ثم خد الرابط اللي آخره <b>/exec</b>.<br>'+
+   '<b>3.</b> حط الرابط في <b>kt-config.js</b> جنب النظام (أو هنا في الخانة اللي فوق للتجربة)، واضغط «اختبار الاتصال».'+
+   '</div>'+
+   '<div style="font-size:12px;color:var(--mut);margin-top:9px;line-height:1.9">'+
+   'تاب <b>TRAINING</b> بيتعمل لوحده أول نتيجة. افتح الرابط في المتصفح لو حبيت — لازم تطلع صفحة تقول «الشيت شغال». '+
+   'لو غيّرت السكربت بعد كده: Deploy ثم Manage deployments ثم ✏️ ثم Version: New version ثم Deploy.</div></div>';
+  h+='<div class="btnrow one" style="margin-top:11px"><button class="btn ghost sm" onclick="go(\'mgr\')">رجوع</button></div>'+
+   '<div class="footspace"></div></div>';
+  return h;
+}
+function saveSyncForm(){
+  saveSyncCfg($('#surl').value, $('#skey').value);
+  setMKey($('#mkey').value);
+  toast('اتحفظ'); render();
+}
+function setMKey(v){
+  MKEY=String(v||'').trim();
+  try{ localStorage.setItem(KEY_MK,MKEY) }catch(e){}
+}
+function testSync(){
+  saveSyncCfg($('#surl').value, $('#skey').value);
+  setMKey($('#mkey').value);
+  if(!syncOn()){ toast('الرابط أو المفتاح ناقص'); return }
+  if(!MKEY){ toast('اكتب مفتاح المدير الأول'); return }
+  toast('بيجرب...');
+  syncPost({key:MKEY,app:'kemet-training',action:'trainList'}).then(function(j){
+    if(j && j.ok){ toast('تمام — الشيت شغال'); LASTSYNC={at:nowISO(),ok:true,msg:'اختبار ناجح'} }
+    else { toast('الشيت رد: '+((j&&j.error)||'مرفوض')); LASTSYNC={at:nowISO(),ok:false,msg:(j&&j.error)||'مرفوض'} }
+    render();
+  }).catch(function(){ toast('مفيش اتصال'); LASTSYNC={at:nowISO(),ok:false,msg:'مفيش نت'}; render() });
+}
+
+/* ================= الرسم ================= */
+function go(n){ V={n:n}; window.scrollTo(0,0); render() }
+function render(){
+  var h='';
+  if(V.n==='gate') h=viewGate();
+  else if(V.n==='emp'){ if(!E){V={n:'gate'};return render()} h=viewEmp() }
+  else if(V.n==='lesson'){ if(!E){V={n:'gate'};return render()} h=viewLesson() }
+  else if(V.n==='quiz') h=viewQuiz();
+  else if(V.n==='qres') h=viewQres();
+  else if(V.n==='export') h=viewExport();
+  else if(V.n==='mgate') h=viewMgate();
+  else if(V.n==='mgr') h=viewMgr();
+  else if(V.n==='memp') h=viewMemp();
+  else if(V.n==='mimp') h=viewMimp();
+  else if(V.n==='msync') h=viewMsync();
+  else if(V.n==='importmine') h=viewImportMine();
+  else h=viewGate();
+  $('#app').innerHTML=h;
+}
+
+/* ================= بداية ================= */
+(function init(){
+  E = load(KEY_E,null);
+  M = load(KEY_M,{emps:{}}) || {emps:{}};
+  if(!M.emps) M.emps={};
+  PIN = load(KEY_P,'1234') || '1234';
+  V = {n: E?'emp':'gate'};
+  render();
+  try{ if(E && syncOn()){ qFlush(); pushResult() }
+       window.addEventListener('online',function(){ if(E){ qFlush(); pushResult() } }); }catch(e){}
+})();
+</script>
+</body>
+</html>
