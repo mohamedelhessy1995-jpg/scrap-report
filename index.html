@@ -45,6 +45,7 @@ button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--bd);
 <div class="bar"><button class="b2" id="all">تنزيل كل المذكرات (ZIP)</button></div>
 </main><div id="printarea" aria-hidden="true"></div>
 <script src="html2canvas.min.js"></script>
+<script src="xlsx.full.min.js"></script>
 <script src="pdf.min.js"></script>
 <script src="tesseract.min.js"></script>
 <script>
@@ -277,6 +278,91 @@ async function readPlanFile(file){
       (angle?' · بعد لف '+angle+'°':''));
   }catch(e){err('القراءة وقفت: '+(e&&e.message?e.message:e))}
 }
+/* ---------- قراءة شيت المباشر والمساح ---------- */
+const normAr=x=>String(x==null?'':x).replace(/[\u0640\u064B-\u0652\u0670]/g,'').replace(/\s+/g,' ').trim();
+const SHEET_LABEL=/مرك|كمي|العمي|اجمال|مساح/;
+function parseSheet(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+  const out={trips:0,sum:0,ships:{},vessel:'',vq:null,label:''};
+  let hdr=-1,qtyCol=5,shipCol=7,billCol=2;
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i].map(c=>String(c==null?'':c).trim().toLowerCase());
+    if(r.some(c=>c==='loaded qty'||c==='bill no')){hdr=i;
+      r.forEach((c,j)=>{if(c==='loaded qty')qtyCol=j;if(c==='ship name')shipCol=j;if(c==='bill no')billCol=j;});
+      break;}
+  }
+  const startRow=hdr>=0?hdr+1:0;
+  for(let i=startRow;i<rows.length;i++){
+    const r=rows[i]; if(!r)continue;
+    const c0=normAr(r[0]);
+    if(SHEET_LABEL.test(c0)){
+      const v=r[1];
+      if(/مرك/.test(c0)&&typeof v==='string'&&v.trim()&&!/كمي/.test(c0))out.vessel=out.vessel||v.trim();
+      if(/كمي/.test(c0)&&typeof v==='number')out.vq=v;
+      if(/مساح/.test(c0)&&typeof v==='number')out.label='مساح: '+v;
+      continue;
+    }
+    const q=r[qtyCol], b=r[billCol];
+    if(typeof q==='number'&&isFinite(q)&&q>0){
+      out.trips++; out.sum+=q;
+      const sn=String(r[shipCol]==null?'':r[shipCol]).trim();
+      if(sn)out.ships[sn.toUpperCase()]=(out.ships[sn.toUpperCase()]||0)+1;
+    }
+  }
+  return out;
+}
+function vesselMatch(a,b){
+  const n=x=>String(x||'').toUpperCase().replace(/[^A-Z]/g,'');
+  const A=n(a),B=n(b); if(!A||!B)return true;
+  return A===B||A.indexOf(B)>=0||B.indexOf(A)>=0;
+}
+async function readSheetFile(file){
+  const msg=(t,cls)=>{const box=document.getElementById('sheetmsg');if(box){box.textContent=t;box.className='m '+(cls||'ok')}};
+  if(typeof XLSX==='undefined'){msg('مكتبة قراءة الإكسل (xlsx.full.min.js) مش موجودة جنب الملف.','bad');return}
+  msg('بقرا الشيت…');
+  try{
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    const names=wb.SheetNames.slice();
+    const pick=re=>names.find(n=>re.test(n));
+    const dn=pick(/مباشر|direct/i), sn=pick(/مساح|survey/i);
+    const D=dn?parseSheet(wb.Sheets[dn]):null, SV=sn?parseSheet(wb.Sheets[sn]):null;
+    S.dtTotal='';S.dtTrips='';S.svCount='';S.svTotal='';
+    const notes=[],warns=[];
+    const ref=S.vessel||(D&&D.vessel)||(SV&&SV.vessel)||'';
+    const shipsOf=x=>Object.keys(x?x.ships:{}).join('، ');
+
+    function check(part,x,what){
+      if(!x)  {notes.push('مفيش شيت اسمه '+what+' في الملف — مفيش حاجة اتغيرت');return false}
+      if(!x.trips){notes.push('شيت «'+part+'» مفيهوش ولا صف فيه كمية — الخانات سيبتها فاضية');return false}
+      if(ref&&Object.keys(x.ships).length&&!Object.keys(x.ships).some(k=>vesselMatch(k,ref))){
+        const who=S.vessel?('وانت شغال على '+S.vessel):('والمركب المكتوب في الشيت نفسه '+ref);
+        warns.push('صفوف «'+part+'» كلها باسم مركب تاني ('+shipsOf(x)+') '+who+' — '+x.trips+' صفوف بمجموع '+fmt(x.sum)+' طن، مش هتتحسب. لو عايزها اكتبها بإيدك');
+        return false;
+      }
+      return true;
+    }
+
+    if(D&&check(dn.trim(),D,'المباشر')){
+      S.dtTotal=String(+D.sum.toFixed(3)); S.dtTrips=String(D.trips);
+      notes.push('المباشر من شيت «'+dn.trim()+'»: '+D.trips+' نقلة · مجموع '+fmt(D.sum)+' طن');
+    }
+
+    if(SV&&check(sn.trim(),SV,'المساح')){
+      S.svCount=String(SV.trips); S.svTotal=String(+SV.sum.toFixed(3));
+      notes.push('المساح من شيت «'+sn.trim()+'»: '+SV.trips+' جرار · مجموع '+fmt(SV.sum)+' طن، وسعر الجرار '+fmt(num(S.st))+' جنيه زي ما هو');
+    }
+
+    const vq=(D&&D.vq)||(SV&&SV.vq);
+    if(vq&&S.vq){
+      const a=+String(S.vq).replace(/[^\d.]/g,''), d=Math.abs(a-vq);
+      if(d>1) warns.push('كمية المركب في الشيت '+fmt(vq)+' طن، واللي في البلان '+fmt(a)+' طن — فرق '+fmt(d)+' طن، راجعهم');
+      else notes.push('كمية المركب في الشيت '+fmt(vq)+' طن — مطابقة للبلان');
+    }
+
+    persist(); init();
+    msg(notes.concat(warns).join(' · '), warns.length?'warn':'ok');
+  }catch(e){msg('قراءة الشيت وقفت: '+(e&&e.message?e.message:e),'bad')}
+}
 /* ---------- UI ---------- */
 const h=(tag,attrs,...ch)=>{const e=document.createElement(tag);for(const k in attrs||{}){if(k==='class')e.className=attrs[k];else if(k.startsWith('on'))e.addEventListener(k.slice(2),attrs[k]);else if(k==='value')e.value=attrs[k];else e.setAttribute(k,attrs[k])}ch.flat().forEach(c=>e.append(c&&c.nodeType?c:document.createTextNode(c==null?'':c)));return e};
 function field(label,obj,key,opt={}){const i=h('input',{type:opt.type||'text',value:obj[key]==null?'':obj[key],placeholder:opt.ph||'',oninput:e=>{obj[key]=opt.num?e.target.value:e.target.value;persist();if(!opt.noRender)renderChecks();refreshPv();}});
@@ -408,12 +494,19 @@ function init(){
   g.append(field('اسم المركب',S,'vessel',{wide:1}),field('العميل',S,'customer',{wide:1}),field('كمية المركب (طن)',S,'vq',{type:'number'}),field('التاريخ',S,'date',{type:'date'}),
     field('طن جرار المساح',S,'st',{type:'number'}),
     field('إجمالي المباشر من الشيت (طن)',S,'dtTotal',{type:'number',noRender:true}),
-    field('عدد نقلات المباشر من الشيت',S,'dtTrips',{type:'number',noRender:true}));
+    field('عدد نقلات المباشر من الشيت',S,'dtTrips',{type:'number',noRender:true}),
+    field('عدد جرارات المساح من الشيت',S,'svCount',{type:'number',noRender:true}),
+    field('إجمالي المساح من الشيت (طن)',S,'svTotal',{type:'number',noRender:true}));
   if(num(S.dtTrips)>0)S.dt=r3(num(S.dtTotal)/num(S.dtTrips));
+  top.append(h('div',{class:'dir'},h('b',null,'شيت المباشر والمساح (Excel) — بيملا إجمالي المباشر وعدد النقلات وعدد الجرارات'),
+    h('input',{type:'file',accept:'.xlsx,.xls,.csv',onchange:e=>{const f=e.target.files&&e.target.files[0];if(f)readSheetFile(f)}}),
+    h('div',{id:'sheetmsg',class:'m'})));
   top.append(h('div',{class:'dir'},h('b',null,'الكارجو بلان (PDF أو صورة) — بيملا كمية المركب وكميات العنابر'),
     h('input',{type:'file',accept:'.pdf,.jpg,.jpeg,.png',onchange:e=>{const f=e.target.files&&e.target.files[0];if(f)readPlanFile(f)}}),
     h('div',{id:'planmsg',class:'m'})));
-  top.append(g,h('div',{class:'m ok'},'متوسط النقلة = '+fmt(num(S.dtTotal))+' ÷ '+fmt(num(S.dtTrips))+' = '+fmt(num(S.dt))+' طن'),
+  top.append(g,(num(S.dtTotal)>0&&num(S.dtTrips)>0)
+    ? h('div',{class:'m ok'},'متوسط النقلة = '+fmt(num(S.dtTotal))+' ÷ '+fmt(num(S.dtTrips))+' = '+fmt(num(S.dt))+' طن')
+    : h('div',{class:'m'},'متوسط النقلة: محتاج إجمالي المباشر وعدد النقلات — من الشيت أو بإيدك'),
     h('div',{class:'hl'},h('b',null,'العنابر (طن حسب Stowage Plan):'),S.holds.map((x,i)=>h('label',{class:'f hold'},h('span',null,'عنبر '+(i+1)),h('input',{type:'number',step:'any',value:x,oninput:e=>{S.holds[i]=e.target.value===''?0:+e.target.value;persist();render()}})))));
   render()}
 $('#all').addEventListener('click',()=>{try{const files=[];const names=new Set();
