@@ -22,8 +22,9 @@ button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--bd);
 @media print{
   @page{size:A4;margin:14mm}
   body{background:#fff;padding:0}
-  body.printing main{display:none!important}
-  body.printing #printarea{display:block!important}
+  body.printing>*:not(#printarea){display:none!important}
+  body.printing #printarea{display:block!important;margin:0;padding:0}
+  body.printing #printarea img.pimg{width:100%;height:auto;display:block}
   #printarea .memoout{border:0}
 }
 .memoout{background:#fff;color:#123a5c;font:15px/1.9 Tahoma,Arial,sans-serif;padding:22px 20px;max-width:760px}
@@ -35,6 +36,9 @@ button{font:inherit;cursor:pointer;border-radius:7px;border:1px solid var(--bd);
 .memoout .mb{border:1px solid #93a4b1;padding:12px}
 .memoout .mb p{margin:0 0 7px;direction:rtl}
 .memoout .ms{margin-top:16px;display:flex;justify-content:space-between;font-size:13px;color:#3d5566}
+.rblock{border:1px dashed #cfd8e3;border-radius:10px;padding:8px 10px;margin:8px 0;background:#fbfdff}
+.rblock .rt{display:block;margin:0 0 6px;color:#0b4a6f;font-size:15px}
+input.tot{background:#eef7ee;font-weight:700;text-align:center;color:#125c2b}
 </style></head><body><main>
 <h1>مولّد المذكرات <small>بيشتغل أوفلاين، ومفيش حاجة بتتبعت لأي حته</small></h1>
 <div class="top" id="top"></div><div id="checks"></div>
@@ -104,31 +108,20 @@ function frame(d){const body=d.getElementsByTagNameNS(WNS,'body')[0];const tbls=
 function ddmmyyyy(iso,sep){const [y,m,d]=iso.split('-');return d+sep+m+sep+y}
 /* ---------- memo builders ---------- */
 function wheelLines(S,c){
-  const n=c.name.trim(), h=S.holds, g=(c.holds||[]).reduce((a,i)=>a+num(h[i-1]),0);
-  const L=[]; const out={head:`نحيط سيادتكم علما بان: - مقاول ${n} على مركب خردة ${S.vessel}`,cust:`العميل : ${S.customer}.`,bul:[]};
+  const n=(c.name||'').trim(), h=S.holds, g=(c.holds||[]).reduce((a,i)=>a+num(h[i-1]),0);
+  const out={head:`نحيط سيادتكم علما بان: - مقاول ${n} على مركب خردة ${S.vessel}`,cust:`العميل : ${S.customer}.`,bul:[]};
   out.bul.push(`كميه المركب = ${raw(num(S.vq))} طن`);
-  let ded=0, parts=[];
-  const msRate=(String(c.msRate||'').trim()!=='')?num(c.msRate):num(S.st);
-  const surv=num(c.survey)*msRate;
-  const coT=(String(c.coTrips||'').trim()!==''&&String(c.coRate||'').trim()!=='')?num(c.coTrips)*num(c.coRate):null;
-  const tagT=(String(c.tagTrips||'').trim()!==''&&String(c.tagRate||'').trim()!=='')?num(c.tagTrips)*num(c.tagRate):null;
-  const subT=(String(c.subTrips||'').trim()!==''&&String(c.subRate||'').trim()!=='')?num(c.subTrips)*num(c.subRate):null;
-  const dirs=(c.directs||[]).filter(d=>num(d.n)>0);
-  dirs.forEach(d=>{const v=num(d.n)*num(S.dt);out.bul.push(`كمية ${d.label||'المباشر'} من عنابر ${n} = ${d.n} x ${fmt(S.dt)} = ${fmt(v)} طن`)});
-  if(num(c.blocks)>0)out.bul.push(`كتل = ${f3(num(c.blocks))} طن`);
-  if(coT!==null)out.bul.push(`كمية عجل الشركة = ${c.coTrips} x ${c.coRate} = ${fmt(coT)} طن`);
-  if(tagT!==null)out.bul.push(`كمية التاج ماستر = ${c.tagTrips} x ${c.tagRate} = ${fmt(tagT)} طن`);
-  if(subT!==null)out.bul.push(`كمية الجهة ${(c.subName||'').trim()||''} = ${c.subTrips} x ${c.subRate} = ${fmt(subT)} طن`);
-  if(num(c.survey)>0)out.bul.push(`كمية المساح = ${c.survey} x ${fmt(msRate)} = ${fmt(surv)} طن`);
-  // المعادلة بنفس ترتيب الأصل: المساح ثم الكتل ثم المباشر
-  if(surv>0){ded+=surv;parts.push(fmt(surv))}
-  if(num(c.blocks)>0){ded+=num(c.blocks);parts.push(f3(num(c.blocks)))}
-  if(coT!==null){ded+=coT;parts.push(fmt(coT))}
-  if(tagT!==null){ded+=tagT;parts.push(fmt(tagT))}
-  if(subT!==null){ded+=subT;parts.push(fmt(subT))}
-  dirs.forEach(d=>{const v=num(d.n)*num(S.dt);ded+=v;parts.push(fmt(v))});
-  const net=r3(g-ded);
-  out.bul.push(`كمية المقاول = ${fmt(g)}${parts.length?' – '+parts.join(' – '):''} = ${fmt(net)} طن`);
+  const T=(cnt,rate)=>{const a=String(cnt==null?'':cnt).trim(),b=String(rate==null?'':rate).trim();return (a!==''&&b!=='')?r3(num(a)*num(b)):null};
+  const msRate=(String(c.msRate||'').trim()!=='')?c.msRate:S.st;
+  const rows=[['المساح',c.survey,msRate],['المباشر',c.dirTrips,c.dirRate],['عجل الشركة',c.coTrips,c.coRate],['التاج ماستر',c.tagTrips,c.tagRate]];
+  const parts=[],bul=[];
+  rows.forEach(rw=>{const v=T(rw[1],rw[2]);if(v!==null&&v>0){bul.push(`كمية ${rw[0]} = ${rw[1]} x ${fmt(num(rw[2]))} = ${fmt(v)} طن`);parts.push(v)}});
+  if(num(c.blocks)>0){bul.push(`كتل = ${f3(num(c.blocks))} طن`);parts.push(num(c.blocks))}
+  const subV=T(c.subTrips,c.subRate);
+  if(subV!==null&&subV>0){bul.push(`كمية المقاول الفرعي ${(c.subName||'').trim()} = ${c.subTrips} x ${fmt(num(c.subRate))} = ${fmt(subV)} طن`);parts.push(subV)}
+  const ded=parts.reduce((a,b)=>a+b,0), net=r3(g-ded);
+  out.bul.push.apply(out.bul,bul);
+  out.bul.push(`كمية المقاول = ${fmt(g)}${parts.length?' – '+parts.map(x=>fmt(x)).join(' – '):''} = ${fmt(net)} طن`);
   out.gross=g;out.net=net;return out}
 function buildWheel(S,c){
   const t=loadTpl('wheel'),d=parseDoc(t),F=frame(d),L=wheelLines(S,c);
@@ -398,12 +391,15 @@ function memoHtml(k,c){
 }
 function memoPrint(k,c){
   const a=$('#printarea'); if(!a)return;
-  a.innerHTML=memoHtml(k,c);
-  document.body.classList.add('printing');
-  const done=()=>{document.body.classList.remove('printing');a.innerHTML=''};
+  const done=()=>{document.body.classList.remove('printing');a.innerHTML='';a.style.display=''};
+  const fire=()=>{document.body.classList.add('printing');setTimeout(()=>window.print(),120);setTimeout(done,600000)};
   window.addEventListener('afterprint',done,{once:true});
-  setTimeout(()=>window.print(),80);
-  setTimeout(done,600000);
+  a.innerHTML=memoHtml(k,c); a.style.display='block';
+  if(typeof html2canvas==='undefined'){fire();return}
+  html2canvas(a.firstChild,{scale:2,backgroundColor:'#ffffff',logging:false}).then(cv=>{
+    const img=new Image(); img.className='pimg'; img.src=cv.toDataURL('image/jpeg',0.95);
+    a.innerHTML=''; a.append(img); fire();
+  }).catch(()=>{a.innerHTML=memoHtml(k,c);fire()});
 }
 function memoPdf(k,c){
   const a=$('#printarea'); if(!a)return;
@@ -442,7 +438,22 @@ function buildPdf(images){
   push(enc(t));
   return new Blob(out,{type:'application/pdf'});
 }
-let PV=[];function refreshPv(){PV.forEach(([pre,k,c])=>{pre.textContent=preview(k,c)})}
+const TKEYS=[['survey','msRate'],['dirTrips','dirRate'],['coTrips','coRate'],['tagTrips','tagRate'],['subTrips','subRate']];
+function refreshTotals(){
+  document.querySelectorAll('#sec-wheel .card').forEach((card,ci)=>{
+    const c=S.wheel[ci]; if(!c)return;
+    const blocks=card.querySelectorAll('.rblock');
+    TKEYS.forEach((k,bi)=>{
+      const b=blocks[bi]; if(!b)return;
+      const inp=b.querySelector('input.tot'); if(!inp)return;
+      let cnt=c[k[0]], rate=c[k[1]];
+      if(k[0]==='survey'&&String(rate==null?'':rate).trim()==='')rate=S.st;
+      const A=String(cnt==null?'':cnt).trim(), B=String(rate==null?'':rate).trim();
+      inp.value=(A!==''&&B!=='')?fmt(r3(num(A)*num(B))):'';
+    });
+  });
+}
+let PV=[];function refreshPv(){PV.forEach(([pre,k,c])=>{pre.textContent=preview(k,c)});refreshTotals()}
 function card(k,i){const c=S[k][i];const el=h('div',{class:'card'});
   const head=h('div',{class:'ch'},h('b',null,c.name||'(بدون اسم)'),h('span',{class:'sp'}),
     h('button',{class:'b2',onclick:()=>{try{const r=gen(k,c);save(r.blob,r.name)}catch(e){alert(e.message)}}},'تنزيل المذكرة'),
@@ -456,19 +467,33 @@ function card(k,i){const c=S[k][i];const el=h('div',{class:'card'});
     const hs=holdsSum(c);
     el.append(h('div',{class:'m '+(hs>0?'ok':'warn')},'العنابر المختارة: '+(hs>0?fmt(hs)+' طن':'—')));
   } else el.append(g);
-  if(k==='wheel'){const g2=h('div',{class:'grid'});
-    g2.append(field('عدد جرارات المساح',c,'survey',{type:'number'}),field('طن لكل جرار (افتراضي 33)',c,'msRate',{type:'number',ph:String(S.st)}),field('كتل (طن)',c,'blocks',{type:'number'}));
-    el.append(g2);
-    const gs=h('div',{class:'grid'});
-    gs.append(field('عجل الشركة: عدد النقلات',c,'coTrips',{type:'number'}),field('عجل الشركة: وزن النقلة (طن)',c,'coRate',{type:'number'}));
-    gs.append(field('التاج ماستر: عدد النقلات',c,'tagTrips',{type:'number'}),field('التاج ماستر: وزن النقلة (طن)',c,'tagRate',{type:'number'}));
-    el.append(gs);
-    const gsub=h('div',{class:'grid'});
-    gsub.append(field('الجهة (المقاول الفرعي)',c,'subName'),field('عدد نقلات الجهة',c,'subTrips',{type:'number'}),field('وزن النقلة (طن)',c,'subRate',{type:'number'}));
-    el.append(gsub);
-    const dbox=h('div',{class:'dir'},h('b',null,'سحب مباشر / مقاول تاني من عنابره (نقلات × '+S.dt+' طن)'));
-    (c.directs=c.directs||[]).forEach((d,j)=>dbox.append(h('div',{class:'drow'},field('الجهة',d,'label'),field('عدد النقلات',d,'n',{type:'number'}),h('button',{class:'b3',onclick:()=>{c.directs.splice(j,1);persist();render()}},'×'))));
-    dbox.append(h('button',{class:'b2',onclick:()=>{c.directs.push({label:'',n:''});persist();render()}},'+ إضافة جهة'));el.append(dbox)}
+  if(k==='wheel'){
+    const tot=(cnt,rate)=>{const a=String(cnt==null?'':cnt).trim(),b=String(rate==null?'':rate).trim();return (a!==''&&b!=='')?r3(num(a)*num(b)):null};
+    const row=(title,c,cntKey,rateKey,ph,note)=>{
+      const t=tot(c[cntKey],c[rateKey]);
+      const box=h('div',{class:'rblock'},h('b',{class:'rt'},title),
+        h('div',{class:'grid'},
+          field('عدد النقلات',c,cntKey,{type:'number'}),
+          field('وزن النقلة (طن)',c,rateKey,{type:'number',ph:ph||''}),
+          h('label',{class:'f'},h('span',null,'الإجمالي (طن)'),h('input',{class:'tot',readonly:'',value:t===null?'':fmt(t)}))));
+      if(note)box.append(h('div',{class:'m'},note));
+      return box};
+    const phRate=(num(S.dt)>0?String(S.dt):'');
+    el.append(row('المساح',c,'survey','msRate',String(S.st),(num(S.svCount)>0&&num(S.svTotal)>0)
+      ?('الشيت: '+S.svCount+' جرار · إجمالي '+fmt(num(S.svTotal))+' طن (يعني '+fmt(r3(num(S.svTotal)/num(S.svCount)))+' للجرار) — اللي بيتحسب هو الوزن اللي فوق')
+      :''));
+    el.append(row('المباشر',c,'dirTrips','dirRate',phRate,(num(S.dt)>0?'متوسط النقلة من الشيت = '+fmt(num(S.dt))+' طن':'')));
+    el.append(row('عجل الشركة',c,'coTrips','coRate',phRate,''));
+    el.append(row('التاج ماستر',c,'tagTrips','tagRate',phRate,''));
+    el.append(h('div',{class:'grid'},field('كتل (طن) — اختياري',c,'blocks',{type:'number'})));
+    const subT=tot(c.subTrips,c.subRate);
+    el.append(h('div',{class:'rblock'},h('b',{class:'rt'},'المقاول الفرعي'),
+      h('div',{class:'grid'},
+        field('اسم المقاول الفرعي',c,'subName'),
+        field('عدد النقلات',c,'subTrips',{type:'number'}),
+        field('وزن النقلة (طن)',c,'subRate',{type:'number'}),
+        h('label',{class:'f'},h('span',null,'الإجمالي (طن)'),h('input',{class:'tot',readonly:'',value:subT===null?'':fmt(subT)})))));
+  }
   if(k==='grab'||k==='winch'){const g3=h('div',{class:'grid'});g3.append(field('كمية المقاول (طن)',c,'qty',{type:'number'}));el.append(g3)}
   if(k==='winch'){const d=h('details',null,h('summary',null,'باقي خانات المذكرة (سعر، بونص، مكافأة، رصيف…)'));const g4=h('div',{class:'grid'});
     XL_FIELDS.forEach(([l,ref,key,df])=>{if(c[key]==null&&df!=='')c[key]=df;g4.append(fieldArea(l,c,key))});d.append(g4);el.append(d)}
@@ -481,13 +506,16 @@ function renderChecks(){const box=$('#checks');box.innerHTML='';const msgs=[];
     if(free.length)msgs.push(['warn',`${lab}: عنبر ${free.join('، ')} مش متوزع على حد`]);
     if(dup.length)msgs.push(['warn',`${lab}: عنبر ${dup.join('، ')} متكرر عند أكتر من مقاول`]);
     if(!free.length&&!dup.length)msgs.push(['ok',`${lab}: العنابر الخمسة موزعة صح`])});
-  S.wheel.forEach(c=>{try{const L=wheelLines(S,c);if(L.net<0)msgs.push(['bad',`${c.name}: الصافي سالب`])}catch(e){}});
+  S.wheel.forEach(c=>{try{const L=wheelLines(S,c);if(L.net<0)msgs.push(['bad',`${c.name}: الصافي سالب`])}catch(e){}
+    [['المساح',c.survey,c.msRate],['المباشر',c.dirTrips,c.dirRate],['عجل الشركة',c.coTrips,c.coRate],['التاج ماستر',c.tagTrips,c.tagRate],['المقاول الفرعي',c.subTrips,c.subRate]]
+      .forEach(rw=>{const A=String(rw[1]==null?'':rw[1]).trim(),B=String(rw[2]==null?'':rw[2]).trim();
+        if((A!=='')!==(B!==''))msgs.push(['warn',`${c.name||'مقاول'}: سطر ${rw[0]} ناقص — لازم عدد ووزن مع بعض`])})});
   msgs.forEach(([t,m])=>box.append(h('div',{class:'m '+t},m)))}
 function render(){
   PV=[];
   ['wheel','exc','grab','winch'].forEach(k=>{const box=$('#sec-'+k);box.innerHTML='';S[k].forEach((c,i)=>box.append(card(k,i)));
-    box.append(h('button',{class:'add',onclick:()=>{S[k].push(k==='winch'?{name:'',qty:S.vq}:{name:'',holds:[],directs:[]});persist();render()}},'+ إضافة '+(k==='grab'?'مهندس':'مقاول')))});
-  renderChecks()}
+    box.append(h('button',{class:'add',onclick:()=>{S[k].push(k==='winch'?{name:'',qty:S.vq}:(k==='wheel'?{name:'',holds:[],survey:(S.svCount||''),msRate:'',dirTrips:'',dirRate:(S.dt||''),coTrips:'',coRate:'',tagTrips:'',tagRate:'',subName:'',subTrips:'',subRate:''}:{name:'',holds:[]}));persist();render()}},'+ إضافة '+(k==='grab'?'مهندس':'مقاول')))});
+  renderChecks();refreshTotals()}
 function init(){
   const top=$('#top');top.innerHTML='';
   const g=h('div',{class:'grid'});
