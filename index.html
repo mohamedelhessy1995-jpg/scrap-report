@@ -212,7 +212,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١٠ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ١١ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -413,12 +413,26 @@
       <div style="font-weight:700; margin-bottom:2px">كتل <span class="pill warn" id="ktPill">مش محدد</span></div>
       <div class="grid2" style="margin-top:8px">
         <div>
-          <label class="fld">طن الكتل</label>
-          <input type="number" id="ktTons" step="0.001" placeholder="—">
+          <label class="fld">عدد نقلات الكتل</label>
+          <input type="number" id="ktTrips" step="1" placeholder="—">
         </div>
         <div>
-          <label class="fld">ملاحظة</label>
-          <input type="text" id="ktNote" placeholder="مش معروف إيه وحدة الكتل">
+          <label class="fld">إجمالي الكتل (طن)</label>
+          <input type="number" id="ktTons" step="0.001" placeholder="—">
+        </div>
+      </div>
+    </div>
+
+    <div style="border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px">
+      <div style="font-weight:700; margin-bottom:2px">المباشر <span class="pill warn" id="dirPill">مش محدد</span></div>
+      <div class="grid2" style="margin-top:8px">
+        <div>
+          <label class="fld">عدد نقلاته</label>
+          <input type="number" id="dirTrips" step="1" placeholder="—">
+        </div>
+        <div>
+          <label class="fld">كميته (طن)</label>
+          <input type="number" id="dirTons" step="0.001" placeholder="محسوبة من الإجمالي">
         </div>
       </div>
     </div>
@@ -778,6 +792,10 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
 
     var start = startQty();
     var dirT = (state.op === "transport") ? directDeduction(selectedLabels()) : null;
+    if (state.op === "transport"){
+      var dManual = num(val("dirTons"));
+      if (dManual !== null) dirT = dManual;
+    }
     var ded = 0, dedAny = false;
     [msT, ktT, subT, dirT].forEach(function(v){ if (v !== null){ ded += v; dedAny = true; } });
 
@@ -978,6 +996,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     }
     pill("msPill", c.msT !== null, "محدد", "مش محدد");
     pill("ktPill", c.ktT !== null, "محدد", "مش محدد");
+    if ($("dirPill")) pill("dirPill", c.dirT !== null, "محدد", "مش محدد");
     pill("subPill", c.subT !== null, "محدد", "مش محدد");
 
     // start qty
@@ -1143,7 +1162,8 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
   });
 
   ["vessel","client","vtotal","mdate","contractor","holds","msCount","msRate","ktTons","ktNote",
-   "subName","subLoads","subRate","unitTotal","wType","wDir","wOld","wNew","wDisc","wDiscWhy","wBonus","wBonusWhy","wBerth","wStore"]
+   "subName","subLoads","subRate","unitTotal","wType","wDir","wOld","wNew","wDisc","wDiscWhy","wBonus","wBonusWhy","wBerth","wStore",
+   "ktTrips","dirTrips","dirTons"]
     .forEach(function(id){ var e=$(id); if(e) e.addEventListener("input", update); });
 
 
