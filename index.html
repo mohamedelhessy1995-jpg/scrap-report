@@ -212,7 +212,7 @@
     <div>
       <div class="brand">مذكرات حسابات المقاولين</div>
       <div class="sub">نسخة مراجعة مستقلة — مش مربوطة بأي تول تاني، وبتفتح فاضية</div>
-      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ٦ · قراءة البلان من اللينك</div>
+      <div class="stamp" style="display:inline-block;margin-top:6px;padding:3px 10px;border-radius:20px;background:#fff3c4;color:#6b4e00;font-size:12px;font-weight:800">إصدار ٩ · قراءة البلان من اللينك</div>
     </div>
     <span class="badge">تجريبي · مراجعة فقط</span>
   </div>
@@ -366,7 +366,7 @@
       العنابر المكتوبة هنا هي اللي بتحدد كمية البداية. اقفل الخانات فوق عشان الأداة تجمعها لك.
     </p>
     <div class="sum" style="background:#f2f8fc">
-      <span>كمية البداية (مجموع العنابر المختارة)</span>
+      <span>كمية البداية (من العنابر المكتوبة)</span>
       <b id="startqty" class="big">—</b>
     </div>
     <div id="startcheck"></div>
@@ -503,8 +503,7 @@
         <div><label>إجمالي المباشر (طن)</label><input id="poolTons" placeholder="—"></div>
         <div><label>إجمالي النقلات</label><input id="poolTrips" readonly placeholder="0"></div>
       </div>
-      <div class="note" style="margin-top:8px">نصيب كل مقاول = نقلاته ÷ إجمالي النقلات × إجمالي المباشر. مفيش سعر ثابت للنقلة.
-      أساس التوزيع (المركب كله ولا لكل عنبر) لسه مستني تأكيدك.</div>
+      <div class="note" style="margin-top:8px">إجمالي واحد للمركب كله. نصيب كل مقاول = نقلاته ÷ إجمالي النقلات × إجمالي المباشر. مفيش سعر ثابت للنقلة.</div>
     </div>
     <div id="klist"></div>
     <div class="tools" id="quickK">
@@ -725,6 +724,18 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
     state.holds.forEach(function(h){ if (!h.on) return; var n = num(h.qty); if (n !== null){ s += n; any = true; } });
     return any ? s : null;
   }
+  function holdsQty(txt){
+    var nos = String(txt || "").split(/[^0-9]+/).filter(Boolean);
+    if (!nos.length) return null;
+    var sum = 0, any = false;
+    nos.forEach(function(n){
+      var h = state.holds.filter(function(x){ return String(x.no) === String(n); })[0];
+      var q = h ? num(h.qty) : null;
+      if (q !== null){ sum += q; any = true; }
+    });
+    return any ? sum : null;
+  }
+
   function selectedLabels(){
     var out = [];
     state.holds.forEach(function(h){ if (h.on && num(h.qty) !== null) out.push(h.no); });
@@ -846,6 +857,7 @@ t.sheetStubs=true}if(t.type=="array"){t.type="binary";var a=xk(e,t);t.type="arra
       body =
         '<p class="ln">برجاء صرف كمية مركب '+esc(d.vessel)+' لصالح '+esc(d.contractor)+' كالاتي :</p>'+
         '<p class="ln">علي مركب '+esc(d.cargo || "حديد خرده")+' '+esc(d.vessel)+'</p>'+
+        (d.holds && d.holds !== "—" ? '<p class="ln">من عنبر رقم '+esc(d.holds)+'</p>' : '')+
         '<p class="ln"><span>العميل :- </span>'+esc(d.client)+'</p>'+
         '<p class="ln calc" style="margin-bottom:2px"><b>كمية المقاول =</b></p>'+
         '<p class="expr"><b>'+((c.start!==null)?fmt(c.start):"—")+'</b> <span class="u">طن</span></p>';
@@ -1815,21 +1827,20 @@ function renderContractors(){
       Object.keys(OPNAME).map(function(o){
         return '<option value="' + o + '"' + (k.op === o ? " selected" : "") + '>' + OPNAME[o] + '</option>';
       }).join("") + '</select></div>';
-    if (k.op === "transport" || k.op === "excavator"){
-      var on = String(k.holds || "").split(/[^0-9]+/).filter(Boolean);
-      var assigned = 0;
-      h += '<div class="full"><label>العنابر اللي عليها (توزيعك بإيدك)</label><div class="chips">' +
-        state.holds.map(function(hh){
-          var sel = on.indexOf(String(hh.no)) >= 0;
-          var q = num(hh.qty);
-          if (sel && q !== null) assigned += q;
-          return '<button type="button" class="chip' + (sel ? " on" : "") + '" data-chip="' + esc(hh.no) +
-            '" data-i="' + i + '">عنبر ' + esc(hh.no) +
-            (q !== null ? ' · ' + fmt(q) + ' طن' : '') + '</button>';
-        }).join("") + '</div>' +
-        '<div class="note" style="margin-top:6px">كمية عنابر المقاول: <b>' +
-        (assigned ? fmt(assigned) + ' طن' : '—') + '</b></div></div>';
-    }
+    var on = String(k.holds || "").split(/[^0-9]+/).filter(Boolean);
+    var assigned = holdsQty(k.holds);
+    h += '<div class="full"><label>العنابر (اكتب أرقامها أو دوس عليها)</label>' +
+      '<input data-k="holds" value="' + esc(k.holds || "") + '" placeholder="1.2" dir="ltr" style="text-align:right"></div>';
+    h += '<div class="full"><div class="chips">' +
+      state.holds.map(function(hh){
+        var sel = on.indexOf(String(hh.no)) >= 0;
+        var q = num(hh.qty);
+        return '<button type="button" class="chip' + (sel ? " on" : "") + '" data-chip="' + esc(hh.no) +
+          '" data-i="' + i + '">عنبر ' + esc(hh.no) +
+          (q !== null ? ' · ' + fmt(q) + ' طن' : '') + '</button>';
+      }).join("") + '</div>' +
+      '<div class="note" style="margin-top:6px">كمية عنابر المقاول: <b data-hq>' +
+      (assigned !== null ? fmt(assigned) + ' طن' : '—') + '</b></div></div>';
     if (k.op === "direct"){
       var tt = 0;
       h += '<div class="full"><label>عدد النقلات لكل عنبر</label><div class="tripgrid">' +
@@ -1855,7 +1866,7 @@ function renderContractors(){
       h += kInput(k, "uc", "عدد الجرارات", "—");
       h += kInput(k, "ur", "طن لكل جرار (افتراضي 30)", "30");
     }
-    if (k.op === "grab"){ h += kInput(k, "ut", "الكمية (طن)", "—", true); }
+    if (k.op === "grab"){ h += kInput(k, "ut", "الكمية المسحوبة من المركب (طن)", "—", true); }
     if (k.op === "winch"){
       h += kInput(k, "wType", "نوع العملية", "مقاول وناشيين", true);
       h += kInput(k, "wDir", "نوع العملية (تفريغ)", "تفريغ خرده", true);
@@ -1880,6 +1891,8 @@ function bindContractors(){
     if (at >= 0) on.splice(at, 1); else on.push(no);
     on.sort(function(a, b2){ return (+a) - (+b2); });
     k.holds = on.join(".");
+    var bf = $("holds");
+    if (bf) bf.value = k.holds;
     renderContractors();
   });
   $("klist").addEventListener("input", function(ev){
@@ -1900,6 +1913,22 @@ function bindContractors(){
     var k = UP.contractors[+card.dataset.i];
     if (!k) return;
     if (el.dataset.k) k[el.dataset.k] = el.value;
+    if (el.dataset.k === "holds"){
+      var nos = String(el.value || "").split(/[^0-9]+/).filter(Boolean);
+      state.holds.forEach(function(hh){ hh.on = nos.indexOf(String(hh.no)) >= 0; });
+      var card = el.closest(".kcard");
+      if (card){
+        card.querySelectorAll("[data-chip]").forEach(function(c){
+          var sel = nos.indexOf(String(c.dataset.chip)) >= 0;
+          c.classList.toggle("on", sel);
+        });
+        var q = holdsQty(el.value), nb = card.querySelector("[data-hq]");
+        if (nb) nb.textContent = q !== null ? fmt(q) + " طن" : "—";
+      }
+      var bf = $("holds");
+      if (bf) bf.value = el.value;
+      renderHolds(); update();
+    }
   });
   $("klist").addEventListener("change", function(ev){
     var el = ev.target, card = el.closest(".kcard");
